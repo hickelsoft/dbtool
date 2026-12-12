@@ -110,6 +110,7 @@ contains
   hg_CheckboxVoransicht in 'Gui\Src\hg_CheckboxVoransicht.pas' {DLG_CheckboxVoransicht},
   hl.Datenbank in 'Lib\Datenbank\hl.Datenbank.pas',
   hl.Utils.Gui in 'Lib\Utils\hl.Utils.Gui.pas',
-  hl_HSK in 'Lib\Src\hl_HSK.pas';
+  hl_HSK in 'Lib\Src\hl_HSK.pas',
+  HS_Fernwartung_Server in 'Lib\Src\HS_Fernwartung_Server.pas';
 
 end.

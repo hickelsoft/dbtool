@@ -8,10 +8,6 @@ uses
 type
   THsButtonState = (bsDown, bsUp, bsFlat);
 
-{$IF CompilerVersion > 20.0} // Version geraten
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
-{$IFEND}
-
   THsPictBtn = class(TGraphicControl)
   private
     FOwner: TComponent;
@@ -119,7 +115,7 @@ implementation
 
 procedure Register;
 begin
-  RegisterComponents('Hs', [THsPictBtn]);
+  RegisterComponents('HickelSOFT', [THsPictBtn]);
 end;
 
 constructor THsPictBtn.Create(AOwner: TComponent);

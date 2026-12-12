@@ -1,4 +1,4 @@
-unit OpenMySqlDb;
+Ôªøunit OpenMySqlDb;
 
 interface
 
@@ -49,7 +49,7 @@ begin
     eServer.Items.Text := Trim(eServer.Items.Text);
   end;
 
-  // Letzten ausgew‰hlten SQL-Server auslesen
+  // Letzten ausgew√§hlten SQL-Server auslesen
   aReg := TRegIniFile.Create(ConfigRegKey);
   try
     eServer.Text := aReg.ReadString('MRU', 'MySql', 'localhost');
@@ -129,7 +129,7 @@ procedure TDLG_OpenMySqlDb.LbButton1Click(Sender: TObject);
 var
   aReg: TRegIniFile;
 resourcestring
-  SNoDatabaseSelected = 'Sie haben keine Datenbank ausgew‰hlt!';
+  SNoDatabaseSelected = 'Sie haben keine Datenbank ausgew√§hlt!';
 begin
   if FServerChanged and eServer.Focused then
   begin
@@ -141,7 +141,7 @@ begin
 
   if lbDatabases.ItemIndex <> -1 then
   begin
-    // Letzten ausgew‰hlten MySQL-Server merken
+    // Letzten ausgew√§hlten MySQL-Server merken
     aReg := TRegIniFile.Create(ConfigRegKey);
     try
       aReg.WriteString('MRU', 'MySql', eServer.Text); // do not localize

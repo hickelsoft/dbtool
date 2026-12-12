@@ -1,4 +1,4 @@
-unit HickelSOFT_Design;
+ï»¿unit HickelSOFT_Design;
 
 interface
 
@@ -120,7 +120,7 @@ begin
       w2 := frm.Canvas.TextWidth(text2_kursiv);
       Inc(size);
       if size > 1000 then
-        exit; // irgendwas läuft schief. Notbremse ziehen.
+        exit; // irgendwas lÃ¤uft schief. Notbremse ziehen.
     until (w1 + w2) / frm.ClientWidth > minScale;
 
     _ChangeToText1(size);
@@ -180,8 +180,8 @@ var
   IstUntermenue: boolean;
   tmp: TObject;
 begin
-  // TODO: bei einem enabled=false eintrag ist trotzdem für der pfeil-rechts für das submenü
-  // TODO: Support für das Zeichnen von Symbolen
+  // TODO: bei einem enabled=false eintrag ist trotzdem fÃ¼r der pfeil-rechts fÃ¼r das submenÃ¼
+  // TODO: Support fÃ¼r das Zeichnen von Symbolen
   // QUE: bei RTL sind die Pfeile im Weg sodass man kein Icon zeichnen kann?
 
   tmp := Sender;
@@ -303,10 +303,10 @@ begin
     (TMenuItem(Sender).Parent.Caption <> '');
   if not IstUntermenue then
   begin
-    // Workaround für einen Bug in Delphi: Wenn OwnerDraw eingeschaltet ist, dann sind die
-    // Haupteinträge im MainMenu, die einen Shortcut haben, extrem breit (weil wohl der Shortcut mitgedruckt werden soll)
+    // Workaround fÃ¼r einen Bug in Delphi: Wenn OwnerDraw eingeschaltet ist, dann sind die
+    // HaupteintrÃ¤ge im MainMenu, die einen Shortcut haben, extrem breit (weil wohl der Shortcut mitgedruckt werden soll)
     // Deshalb muss Width explizit gesetzt werden.
-    // Außerdem wird noch um 5% verschmälert, weil es sonst aus irgendeinem Grund viel zu breit ist. (TextWidth ist falsch?)
+    // AuÃŸerdem wird noch um 5% verschmÃ¤lert, weil es sonst aus irgendeinem Grund viel zu breit ist. (TextWidth ist falsch?)
     Width := round(ACanvas.TextWidth(TMenuItem(Sender).Caption) * 0.95);
   end
   else
@@ -429,14 +429,14 @@ begin
     sl := TStringList.Create;
     try
       // Wir simulieren TForm.WindowMenu = Fenster1,
-      // denn leider sorgt WindowMenu dafür, dass die Items direkt über die WinAPI
+      // denn leider sorgt WindowMenu dafÃ¼r, dass die Items direkt Ã¼ber die WinAPI
       // gezeichnet werden, und nicht als TMenuItem vorliegen. Folglich kann
       // Design62 nicht angewendet werden.
       for i := TMenuItem(Sender).Count - 1 downto 0 do
       begin
         if TMenuItem(Sender).Items[i].Tag = 99 then
         begin
-          // Tag 99 ist ein optionales Menü-Item mit dem Titel "Keine Fenster offen" o.ä.
+          // Tag 99 ist ein optionales MenÃ¼-Item mit dem Titel "Keine Fenster offen" o.Ã¤.
           TMenuItem(Sender).Items[i].Visible := frm.MDIChildCount = 0;
         end
         else if TMenuItem(Sender).Items[i].Tag >= 100 then

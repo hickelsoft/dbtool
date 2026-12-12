@@ -1,4 +1,4 @@
-unit hl.Utils.Mapi;
+ï»¿unit hl.Utils.Mapi;
 
 interface
 
@@ -68,7 +68,7 @@ begin
     end;
 
     // Auskommentiert DM 20.03.2021: Das wird nicht aktualisiert von Windows! Ist ein Trugschluss!
-    // Zurückgesetzt 04.06.2021, da es häufiger vorkommt, dass HKCU richtig(er) ist
+    // ZurÃ¼ckgesetzt 04.06.2021, da es hÃ¤ufiger vorkommt, dass HKCU richtig(er) ist
     reg.RootKey := HKEY_CURRENT_USER;
     if reg.OpenKeyReadOnly('Software\Clients\Mail') then
     begin
@@ -125,7 +125,7 @@ begin
     try
       newMail.Display;
     except
-      // Ticket 36469: Outlook 2007 unterstützt den Befehl "Display" nicht. Die Mail geht automatisch auf.
+      // Ticket 36469: Outlook 2007 unterstÃ¼tzt den Befehl "Display" nicht. Die Mail geht automatisch auf.
       on E: EAbort do
       begin
         Abort;
@@ -167,7 +167,7 @@ begin
         end;
         on E: Exception do
         begin
-        if HsShowMessage('E-Mail-Textkörper ist beschädigt. Die E-Mail wird ohne Text erstellt. Fortfahren?', 'CORAplus', mbsExclamation, mbbYesNoCancel) <> idYes then
+        if HsShowMessage('E-Mail-TextkÃ¶rper ist beschÃ¤digt. Die E-Mail wird ohne Text erstellt. Fortfahren?', 'CORAplus', mbsExclamation, mbbYesNoCancel) <> idYes then
         Abort;
         end;
         end;
@@ -203,7 +203,7 @@ begin
     try
       newMail.Display;
     except
-      // Ticket 36469: Outlook 2007 unterstützt den Befehl "Display" nicht. Die Mail geht automatisch auf.
+      // Ticket 36469: Outlook 2007 unterstÃ¼tzt den Befehl "Display" nicht. Die Mail geht automatisch auf.
       on E: EAbort do
       begin
         Abort;

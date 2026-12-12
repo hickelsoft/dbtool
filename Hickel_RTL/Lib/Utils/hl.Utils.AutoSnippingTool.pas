@@ -1,4 +1,4 @@
-unit hl.Utils.AutoSnippingTool;
+ï»¿unit hl.Utils.AutoSnippingTool;
 
 interface
 
@@ -65,8 +65,8 @@ var
   i: Integer;
   IsWin11SnippingTool: boolean;
 begin
-  IsWin11SnippingTool := IsWindows11;
   // should not be neccessary. Mainly that the compiler does not complain
+  IsWin11SnippingTool := GetWindowsVersion >= 11;
 
   i := 0;
   repeat
@@ -155,7 +155,7 @@ begin
       end;
     end;
 
-    // TODO: Prüfen ob SnippingTool.exe verfügbar ist (bei Windows Server muss man "Desktopdarstellung" Feature installieren)
+    // TODO: PrÃ¼fen ob SnippingTool.exe verfÃ¼gbar ist (bei Windows Server muss man "Desktopdarstellung" Feature installieren)
 
     // if Screen.MonitorCount = 1 then
     // begin

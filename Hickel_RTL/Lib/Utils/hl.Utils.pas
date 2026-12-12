@@ -1,4 +1,4 @@
-unit hl.Utils;
+ï»¿unit hl.Utils;
 
 {$IFNDEF CONSOLE}
   {$IFNDEF NO_GUI}
@@ -15,7 +15,7 @@ uses
   ZLib, hl.System.Types;
 
 type
-  /// <summary>Statische Klasse mit Hilfsfunktionen. Die Klasse ist eine Art Namespace. Es wurde auf prozedurale Entwicklung verzichtet, um die XML-Dokumentation zu ermöglichen</summary>
+  /// <summary>Statische Klasse mit Hilfsfunktionen. Die Klasse ist eine Art Namespace. Es wurde auf prozedurale Entwicklung verzichtet, um die XML-Dokumentation zu ermÃ¶glichen</summary>
   ThlUtils = class(TObject)
   public
     /// <summary>
@@ -27,7 +27,7 @@ type
     class procedure Explode(Delimiter: Char; Str: string; ListOfStrings: TStrings); static;
     class function GermanDayOfWeek(date: TDateTime): integer; static;
 
-    class function InBlöckeAufspalten(s: string; blockgröße: integer)
+    class function InBlÃ¶ckeAufspalten(s: string; blockgrÃ¶ÃŸe: integer)
       : string; static;
 
     /// <see>http://delphi.about.com/od/adptips2005/qt/leadingzero.htm</see>
@@ -36,10 +36,10 @@ type
 
     class function ShellExecuteWait64(aWnd: HWND; Operation: string;
       ExeName: string; Params: string; WorkingDirectory: string;
-      ncmdShow: integer; wait: boolean): integer;
+      ncmdShow: integer; wait: boolean; TimeoutMS: DWORD = INFINITE): integer;
     class function ShellExecuteWait(aWnd: HWND; Operation: string;
       ExeName: string; Params: string; WorkingDirectory: string;
-      ncmdShow: integer; wait: boolean): integer;
+      ncmdShow: integer; wait: boolean; TimeoutMS: DWORD = INFINITE): Integer;
     class function Find3264ExeCandidate(ExeName: string): string;
 
     {$IF CompilerVersion >= 20.0} // geraten
@@ -95,7 +95,7 @@ type
 
     class function DaysAge(const filename: string): integer; static;
 
-    class function KillTask(exeFileName: string): integer;
+    class function KillTask(exeFileName: string): integer; static;
 
     class function PreisAufrunden(originalwert, rundenAufCentAnzahl: hlDecimal; force: boolean=false): hlDecimal; static;
   end;
@@ -145,15 +145,16 @@ function KillProcess(PID: DWORD): boolean; overload;
 function ZahlEingetippt(key: char): boolean;
 function NichtZahlEingetippt(key: char): boolean;
 
-function GetCharFromVirtualKey(key: Word): char;
-
 procedure GetUsbDrives(list: TStrings);
 
 procedure MoveFilesWildcards(Source, Target: string);
 procedure DeleteFilesWildcards(Source: string; recyclebin: boolean);
 
-function IsWindows10: boolean;
-function IsWindows11: boolean;
+function GetWindowsVersion: Integer;
+
+// Diese Funktionen sind zur Unterscheidung von HickelSOFT-Produkten:
+function Modus_HsInfo2_Verzeichnis: boolean;
+function Modus_CORA_Verzeichnis: boolean;
 
 function Crw11_IstInstalliert: boolean;
 function Crw13_IstInstalliert: boolean;
@@ -188,8 +189,8 @@ function GetDesktopFolder(aPublic: boolean=false): string;
 function CreateDesktopShellLink(const TargetName, Args, ALinkName,
   AIconName: string; AIconIndex: integer): boolean;
 
-procedure FilePutContentsA(filename, binary: ansistring);
-procedure FilePutContentsW(filename, binary: WideString);
+procedure FilePutContentsA(const filename: string; const binary: AnsiString);
+procedure FilePutContentsW(const filename: string; const binary: WideString);
 
 procedure CopyFiles(Source, Target: string); // Kann auch mit WildCards umgehen!
 
@@ -287,6 +288,8 @@ function GenerateSecurePassword(const ALength: Integer): string;
 
 function IsValidGTIN(const EANCode: string): Boolean;
 
+function VerifyAuthenticode(const FileName: string): Boolean;
+
 type
   TSenderlessNotifyEvent = procedure of object;
 
@@ -299,13 +302,13 @@ uses
   ShlObj, ActiveX;
 
 resourcestring
-  StrUngültigeBlockgröße = 'Ungültige Blockgröße';
-  StrKonnteDateiSNich = 'Konnte Datei %s nicht löschen!';
-  StrPrüfsummenDatei = 'Prüfsummen-Datei';
+  StrUngÃ¼ltigeBlockgrÃ¶ÃŸe = 'UngÃ¼ltige BlockgrÃ¶ÃŸe';
+  StrKonnteDateiSNich = 'Konnte Datei %s nicht lÃ¶schen!';
+  StrPrÃ¼fsummenDatei = 'PrÃ¼fsummen-Datei';
   StrErstelltMitS = 'erstellt mit %s';
   StrJA = 'JA';
   StrNEIN = 'NEIN';
-  StrKomprimierungStimmt = 'Komprimierung stimmt nicht überein.';
+  StrKomprimierungStimmt = 'Komprimierung stimmt nicht Ã¼berein.';
   StrIsWow64BadProcess = 'IsWow64: bad process handle';
   StrGetBuildTimestamps = 'GetBuildTimestamp(%s) fehlgeschlagen';
   StrPortDKonnteNicht = 'Port %d konnte nicht freigeschaltet werden!';
@@ -413,22 +416,22 @@ begin
   ListOfStrings.DelimitedText := Str;
 end;
 
-class function ThlUtils.InBlöckeAufspalten(s: string;
-  blockgröße: integer): string;
+class function ThlUtils.InBlÃ¶ckeAufspalten(s: string;
+  blockgrÃ¶ÃŸe: integer): string;
 var
   I: integer;
 begin
-  if blockgröße <= 0 then
+  if blockgrÃ¶ÃŸe <= 0 then
   begin
-    raise Exception.Create(StrUngültigeBlockgröße);
+    raise Exception.Create(StrUngÃ¼ltigeBlockgrÃ¶ÃŸe);
   end;
   Result := '';
   I := 1;
   s := Trim(s);
   while I < Length(s) do
   begin
-    Result := Result + copy(s, I, blockgröße) + ' ';
-    inc(I, blockgröße);
+    Result := Result + copy(s, I, blockgrÃ¶ÃŸe) + ' ';
+    inc(I, blockgrÃ¶ÃŸe);
   end;
   Result := Trim(Result);
 end;
@@ -466,14 +469,67 @@ end;
 // Returns Windows Error Code (i.e. 0=success), NOT the ShellExecute() code (>32 = success)
 class function ThlUtils.ShellExecuteWait(aWnd: HWND; Operation: string;
   ExeName: string; Params: string; WorkingDirectory: string; ncmdShow: integer;
-  wait: boolean): integer;
+  wait: boolean; TimeoutMS: DWORD = INFINITE): Integer;
+
+  function _ProcessWait(hProcess: THandle): Int64;
+  var
+    StartTime: UInt64;
+    WaitResult: Cardinal;
+    lpExitCode: DWORD;
+  begin
+    StartTime := GetTickCount64;
+
+    repeat
+      WaitResult := WaitForSingleObject(hProcess, 100);
+
+      case WaitResult of
+        WAIT_OBJECT_0:
+          Break;
+
+        WAIT_TIMEOUT:
+          ; // Prozess lÃ¤uft noch, Schleife fortsetzen
+
+        WAIT_FAILED:
+          begin
+            Result := -GetLastError;
+            exit;
+          end;
+      else
+        begin
+          Result := -ERROR_GEN_FAILURE;
+          exit;
+        end;
+      end;
+
+      {$IFDEF CAN_USE_GUI_CODE}
+      if Windows.GetCurrentThreadId = System.MainThreadID then
+        Application.ProcessMessages;
+      if Assigned(Application) and Application.Terminated then
+        Abort;
+      {$ENDIF}
+
+      if (TimeoutMS <> INFINITE) and
+         (GetTickCount64 - StartTime >= TimeoutMS) then
+      begin
+        Result := -WAIT_TIMEOUT;
+        exit;
+      end;
+    until False;
+
+    if not GetExitCodeProcess(hProcess, lpExitCode) then
+    begin
+      Result := -GetLastError;
+      exit;
+    end;
+
+    Result := lpExitCode;
+  end;
 
   function _ShellExecuteWait(aWnd: HWND; Operation, filename, Parameters,
-    Directory: string; ShowCmd: integer; wait: boolean): integer;
+    Directory: string; ShowCmd: integer; wait: boolean): Int64;
   var
     Info: TShellExecuteInfo;
     pInfo: PShellExecuteInfo;
-    exitCode: DWORD; // Achtung: Muss DWORD sein (Ticket 38498)
     wdir: PChar;
   begin
     pInfo := @Info;
@@ -508,24 +564,13 @@ class function ThlUtils.ShellExecuteWait(aWnd: HWND; Operation: string;
         exit;
       end;
 
-      repeat
-        exitCode := WaitForSingleObject(Info.hProcess, 100);
-        Sleep(50);
-        {$IFDEF CAN_USE_GUI_CODE}
-        if Windows.GetCurrentThreadId = System.MainThreadID then
-          Application.ProcessMessages;
-        if Assigned(Application) and Application.Terminated then
-          Abort;
-        {$ENDIF}
-      until (exitCode <> WAIT_TIMEOUT);
-
-      if not GetExitCodeProcess(Info.hProcess, exitCode) then
+      if Info.hProcess = 0 then
       begin
-        Result := -GetLastError;
+        // ShellExecuteEx kann erfolgreich sein, ohne dass Info.hProcess einen gÃ¼ltigen Prozess-Handle enthÃ¤lt. Das kann beispielsweise bei DDE-basierten Dateiassoziationen vorkommen.
+        Result := -ERROR_INVALID_HANDLE;
         exit;
       end;
-
-      Result := exitCode;
+      Result := _ProcessWait(Info.hProcess);
     finally
       if Info.hProcess <> 0 then
         CloseHandle(Info.hProcess);
@@ -533,12 +578,11 @@ class function ThlUtils.ShellExecuteWait(aWnd: HWND; Operation: string;
   end;
 
   function _CreateProcess(Operation, filename, Parameters, Directory: string;
-    ShowCmd: integer; wait: boolean): integer;
+    ShowCmd: integer; wait: boolean): Int64;
   var
     StartupInfo: TStartupInfo;
     ProcessInformation: TProcessInformation;
     Res: BOOL;
-    lpExitCode: DWORD;
     ExeAndParams: string;
     wdir: PChar;
   begin
@@ -554,11 +598,12 @@ class function ThlUtils.ShellExecuteWait(aWnd: HWND; Operation: string;
       cbReserved2 := 0;
       lpReserved2 := nil;
     end;
-    ExeAndParams := '"' + ExeName + '" ' + Params;
+    ExeAndParams := Trim('"' + ExeName + '" ' + Params);
     if Directory = '' then
       wdir := nil
     else
       wdir := PChar(Directory);
+    ZeroMemory(@ProcessInformation, SizeOf(ProcessInformation));
     Res := CreateProcess(PChar(ExeName), PChar(ExeAndParams), nil, nil, True,
       CREATE_DEFAULT_ERROR_MODE or NORMAL_PRIORITY_CLASS, nil, wdir,
       StartupInfo, ProcessInformation);
@@ -573,20 +618,7 @@ class function ThlUtils.ShellExecuteWait(aWnd: HWND; Operation: string;
         Result := 0;
         exit;
       end;
-      while True do
-      begin
-        GetExitCodeProcess(ProcessInformation.hProcess, lpExitCode);
-        if lpExitCode <> STILL_ACTIVE then
-          Break;
-        Sleep(50);
-        {$IFDEF CAN_USE_GUI_CODE}
-        if Windows.GetCurrentThreadId = System.MainThreadID then
-          Application.ProcessMessages;
-        if Assigned(Application) and Application.Terminated then
-          Abort;
-        {$ENDIF}
-      end;
-      Result := integer(lpExitCode);
+      Result := _ProcessWait(ProcessInformation.hProcess);
     finally
       if ProcessInformation.hProcess <> 0 then
         CloseHandle(ProcessInformation.hProcess);
@@ -598,18 +630,17 @@ class function ThlUtils.ShellExecuteWait(aWnd: HWND; Operation: string;
 begin
   if not SameText(Operation, 'open') then
   begin
-    Result := _ShellExecuteWait(aWnd, PChar(Operation), PChar(ExeName),
-      PChar(Params), PChar(WorkingDirectory), ncmdShow, wait);
+    Result := Integer(_ShellExecuteWait(aWnd, PChar(Operation), PChar(ExeName),
+      PChar(Params), PChar(WorkingDirectory), ncmdShow, wait));
     exit;
   end;
 
-  Result := _CreateProcess(Operation, ExeName, Params, WorkingDirectory,
-    ncmdShow, wait);
+  Result := Integer(_CreateProcess(Operation, ExeName, Params, WorkingDirectory, ncmdShow, wait));
+  // Fehler 193 = Keine zulÃ¤ssige Win32-Anwendung (z.B. "Hallo.txt")
   if (Result = -193) then
-  // Fehler 193 = Keine zulässige Win32-Anwendung (z.B. "Hallo.txt")
   begin
-    Result := _ShellExecuteWait(aWnd, PChar(Operation), PChar(ExeName),
-      PChar(Params), PChar(WorkingDirectory), ncmdShow, wait);
+    Result := Integer(_ShellExecuteWait(aWnd, PChar(Operation), PChar(ExeName),
+      PChar(Params), PChar(WorkingDirectory), ncmdShow, wait));
   end;
 end;
 
@@ -629,9 +660,9 @@ begin
     end
     else
     begin
-      // Veriante 2 (DBTool32.exe), derzeit nicht mehr im Einsatz (DBTool32.exe heißt nun wieder DBTool.exe)
+      // Veriante 2 (DBTool32.exe), derzeit nicht mehr im Einsatz (DBTool32.exe heiÃŸt nun wieder DBTool.exe)
       testExe := StringReplace(testExe, '.exe', '32.exe', [rfIgnoreCase]);
-      if FileExists(testExe) then ExeName := testExe; 
+      if FileExists(testExe) then ExeName := testExe;
     end;
   end
   else
@@ -647,16 +678,16 @@ end;
 
 class function ThlUtils.ShellExecuteWait64(aWnd: HWND;
   Operation, ExeName, Params, WorkingDirectory: string; ncmdShow: integer;
-  wait: boolean): integer;
+  wait: boolean; TimeoutMS: DWORD = INFINITE): integer;
 begin
   ExeName := Find3264ExeCandidate(ExeName);
   ChangeFSRedirection(True);
   try
     // Warum FS Redirection deaktivieren? (Nur bei 32 Bit EXE auf Win64 OS)
-    // Mit der WoW64-Weiterleitung würde ein 32-Bit Prozess bevorzugt
-    // 32-Bit Anwendungen öffnen. Das heißt z.B. kein Snipping-Tool!
+    // Mit der WoW64-Weiterleitung wÃ¼rde ein 32-Bit Prozess bevorzugt
+    // 32-Bit Anwendungen Ã¶ffnen. Das heiÃŸt z.B. kein Snipping-Tool!
     Result := ShellExecuteWait(aWnd, Operation, ExeName, Params,
-      WorkingDirectory, ncmdShow, wait);
+      WorkingDirectory, ncmdShow, wait, TimeoutMS);
   finally
     ChangeFSRedirection(False);
   end;
@@ -671,7 +702,7 @@ class function ThlUtils.PathsEqual(const pathA, pathB: string): boolean;
 
 begin
   Result := __CanonizePath(pathA) = __CanonizePath(pathB);
-  // TODO: Zukünftig auch UNC unterstützen
+  // TODO: ZukÃ¼nftig auch UNC unterstÃ¼tzen
 end;
 
 class procedure ThlUtils.ProcessMessages(PleaseCancel: PBoolean);
@@ -790,7 +821,7 @@ begin
   slFiles := TStringList.Create;
   try
     Rewrite(fOut);
-    sComment := '; ' + StrPrüfsummenDatei;
+    sComment := '; ' + StrPrÃ¼fsummenDatei;
     {$IFDEF CAN_USE_GUI_CODE}
     if Assigned(Application) then
     begin
@@ -844,7 +875,7 @@ begin
   slFiles := TStringList.Create;
   try
     Rewrite(fOut);
-    sComment := '; ' + StrPrüfsummenDatei;
+    sComment := '; ' + StrPrÃ¼fsummenDatei;
     {$IFDEF CAN_USE_GUI_CODE}
     if Assigned(Application) then
     begin
@@ -867,9 +898,9 @@ begin
       if sChkFile = sOutFile then
         Continue;
 
-      // Hier gibt es ein Problem: Wenn QuickSFV eine SFV-Datei öffnet, verändert er
-      // diese Datei (Cache?). Somit wäre eine MD5 Datei, die die SFV-Datei mit-prüft
-      // ungültig.
+      // Hier gibt es ein Problem: Wenn QuickSFV eine SFV-Datei Ã¶ffnet, verÃ¤ndert er
+      // diese Datei (Cache?). Somit wÃ¤re eine MD5 Datei, die die SFV-Datei mit-prÃ¼ft
+      // ungÃ¼ltig.
       if LowerCase(ExtractFileExt(sChkFile)) = '.sfv' then
         Continue;
 
@@ -990,11 +1021,10 @@ begin
   else if level >= 1 then
   begin
     DeleteFiles('C:\windows\temp\*.*');
-    tmp := SysUtils.GetEnvironmentVariable('APPDATA');
+    tmp := SysUtils.GetEnvironmentVariable('LOCALAPPDATA');
     if tmp <> '' then
     begin
-      tmp := IncludeTrailingPathDelimiter(tmp) + '..\Local\Temp\*.*';
-      tmp := StringReplace(tmp, 'Roaming\..\', '', [rfIgnoreCase]);
+      tmp := IncludeTrailingPathDelimiter(tmp) + 'Temp\*.*';
       DeleteFiles(tmp);
     end;
   end;
@@ -1125,7 +1155,7 @@ begin
   else
   begin
     // Das ist wichtig, denn bei folgendem Ausdruck wird der SQL Server zur Diva:
-    // "SELECT ROUND(0.996, 2)"  => Arithmetischer Überlauf... (Ticket 60998)
+    // "SELECT ROUND(0.996, 2)"  => Arithmetischer Ãœberlauf... (Ticket 60998)
     Result := 'cast(' + Result + ' as float)';
   end;
 end;
@@ -1142,7 +1172,7 @@ begin
   else
   begin
     // Das ist wichtig, denn bei folgendem Ausdruck wird der SQL Server zur Diva:
-    // "SELECT ROUND(0.996, 2)"  => Arithmetischer Überlauf... (Ticket 60998)
+    // "SELECT ROUND(0.996, 2)"  => Arithmetischer Ãœberlauf... (Ticket 60998)
     Result := 'cast(' + Result + ' as float)';
   end;
 end;
@@ -1239,16 +1269,29 @@ begin
   for I := 1 to Length(x) do
   begin
     c := x[I];
+    {$IFDEF UNICODE}
+    if CharInSet(c, ['/', ' ', '-', '%']) then
+      r := r + '_'
+    else if CharInSet(c, ['Ã¤', 'Ã„']) then
+      r := r + 'AE'
+    else if CharInSet(c, ['Ã¶', 'Ã–']) then
+      r := r + 'OE'
+    else if CharInSet(c, ['Ã¼', 'Ãœ']) then
+      r := r + 'UE'
+    else if CharInSet(c, ['ÃŸ']) then
+      r := r + 'SS'
+    {$ELSE}
     if c in ['/', ' ', '-', '%'] then
       r := r + '_'
-    else if c in ['ä', 'Ä'] then
+    else if c in ['Ã¤', 'Ã„'] then
       r := r + 'AE'
-    else if c in ['ö', 'Ö'] then
+    else if c in ['Ã¶', 'Ã–'] then
       r := r + 'OE'
-    else if c in ['ü', 'Ü'] then
+    else if c in ['Ã¼', 'Ãœ'] then
       r := r + 'UE'
-    else if c = 'ß' then
+    else if c in ['ÃŸ'] then
       r := r + 'SS'
+    {$ENDIF}
     else
       r := r + upcase(c);
   end;
@@ -1295,7 +1338,7 @@ begin
     end;
 
     // 409 = Englisch
-    // TODO: Bei Delphi 11 bleibt die Spracheinstellung in den Versioninfos nicht bei Deutsch, sondern geht immer wieder zurück auf Englisch
+    // TODO: Bei Delphi 11 bleibt die Spracheinstellung in den Versioninfos nicht bei Deutsch, sondern geht immer wieder zurÃ¼ck auf Englisch
     if VerQueryValue(pVersionInfoBuffer,
       '\\StringFileInfo\\040904E4\\FileVersion', pVersionBuffer, iBuffer) then
     begin
@@ -1364,7 +1407,7 @@ begin
 end;
 
 Function CompressAnsiString(const Input: ansistring): ansistring;
-{$IF CompilerVersion > 20.0} // Ich weiß nicht genau, ab welcher Version CompressBuf durch ZCompress ersetzt wurde... Ich habe daher irgendeine Version eingetragen
+{$IF CompilerVersion > 20.0} // Ich weiÃŸ nicht genau, ab welcher Version CompressBuf durch ZCompress ersetzt wurde... Ich habe daher irgendeine Version eingetragen
 var
   InBytes: TBytes;
   OutBytes: TBytes;
@@ -1396,7 +1439,7 @@ begin
 end;
 
 Function DeCompressAnsiString(const Input: ansistring): ansistring;
-{$IF CompilerVersion > 20.0} // Ich weiß nicht genau, ab welcher Version DeCompressBuf durch ZDecompress ersetzt wurde... Ich habe daher irgendeine Version eingetragen
+{$IF CompilerVersion > 20.0} // Ich weiÃŸ nicht genau, ab welcher Version DeCompressBuf durch ZDecompress ersetzt wurde... Ich habe daher irgendeine Version eingetragen
 var
   InBytes: TBytes;
   OutBytes: TBytes;
@@ -1456,7 +1499,7 @@ begin
   // https://www.delphi-treff.de/tipps-tricks/object-pascal/strings/zufallstring-generieren/
   randomize;
   repeat
-    temp := random(122); // ggf. erhöhen
+    temp := random(122); // ggf. erhÃ¶hen
     if temp in [48 .. 57 { 0-1 } , 65 .. 90 { A-Z } , 97 .. 122 { a-z } ] then
       // Kann um beliebige ASCII-Zeichen erweitert werden,
       // ggf. den Wert in Random hochsetzen
@@ -1806,33 +1849,6 @@ end;
 
 {$ENDREGION}
 
-function GetCharFromVirtualKey(key: Word): char;
-var
-  keyboardState: TKeyboardState;
-  asciiResult: integer;
-  s: string;
-begin
-  GetKeyboardState(keyboardState);
-
-  SetLength(s, 2);
-  asciiResult := ToAscii(key, MapVirtualKey(key, 0), keyboardState, @s[1], 0);
-  case asciiResult of
-    0:
-      s := '';
-    1:
-      SetLength(s, 1);
-    2:
-      ;
-  else
-    s := '';
-  end;
-
-  if s = '' then
-    Result := #0
-  else
-    Result := s[1];
-end;
-
 procedure GetUsbDrives(list: TStrings);
 // http://ahmoremore.blogspot.com/2018/05/delphi-how-to-get-list-of-usb-removable.html
 
@@ -1962,213 +1978,211 @@ begin
   SHFileOperation(FO); // TODO: check result
 end;
 
-function IsWindows10: boolean;
+function GetWindowsVersion: Integer;
 var
-  reg: TRegistry;
+  OSInfo : TOSVersionInfo;
 begin
-  Result := False;
-
-  if IsWow64 then
-    reg := TRegistry.Create(KEY_READ OR KEY_WOW64_64KEY)
-  else
-    reg := TRegistry.Create(KEY_READ);
-  try
-    reg.RootKey := HKEY_LOCAL_MACHINE;
-    if reg.OpenKeyReadOnly('SOFTWARE\Microsoft\Windows NT\CurrentVersion') then
+  result := 0;
+  OSInfo.dwOSVersionInfoSize := SizeOf(TOSVERSIONINFO);
+  if GetVersionEx(OSInfo) then
+  begin
+    // 11 = Windows 11
+    // 10 = Windows 10
+    //  8 = Windows 8, Windows 8.1
+    //  7 = Windows 7
+    //  6 = Windows Vista (6.0)
+    //  5 = Windows 2000 (5.0), Windows XP (5.1), Server 2023 (5.2)
+    //  4 = Windows NT 4.0, Windows Me, Windows 98, Windows 95
+    //  3 = Windows NT 3.1, Windows NT 3.5, Windows 3.11 (Win32s)
+    if OSInfo.dwPlatformId = VER_PLATFORM_WIN32_NT then
     begin
-      try
-        Result := reg.ReadInteger('CurrentMajorVersionNumber') = 10;
-      except
-        on E: EAbort do
-        begin
-          Abort;
-        end;
-        on E: Exception do
-        begin
-          // Windows Server 2012 Standard hat diesen Registry Key nicht. Es baut aber auf Win7 auf.
-          Result := False;
-        end;
-      end;
-      reg.CloseKey;
+      if OSInfo.dwBuildNumber >= 22000 then
+        result := 11
+      else if OSInfo.dwMajorVersion = 10 then
+        result := 10
+      else if (OSInfo.dwMajorVersion = 6) and (OSInfo.dwMinorVersion >= 2) then
+        result := 8
+      else if (OSInfo.dwMajorVersion = 6) and (OSInfo.dwMinorVersion = 1) then
+        result := 7
+      else
+        result := OSInfo.dwMajorVersion;
+    end
+    else if OSInfo.dwPlatformId = VER_PLATFORM_WIN32_WINDOWS then
+    begin
+      result := 4
+    end
+    else if OSInfo.dwPlatformId = VER_PLATFORM_WIN32s then
+    begin
+      result := 3;
     end;
-  finally
-    FreeAndNil(reg);
   end;
 end;
 
-function IsWindows11: boolean;
-var
-  reg: TRegistry;
+function Modus_HsInfo2_Verzeichnis: boolean;
 begin
-  Result := False;
-
-  if IsWow64 then
-    reg := TRegistry.Create(KEY_READ OR KEY_WOW64_64KEY)
-  else
-    reg := TRegistry.Create(KEY_READ);
-  try
-    reg.RootKey := HKEY_LOCAL_MACHINE;
-    if reg.OpenKeyReadOnly('SOFTWARE\Microsoft\Windows NT\CurrentVersion') then
-    begin
-      try
-        // CurrentMajorVersionNumber oder ProductName dürfen wir nicht verwenden!
-        // diese sind nämlich bei Windows 11 derzeit noch auf "10" !
-        // result := reg.ReadInteger('CurrentMajorVersionNumber') = 11;
-        Result := (StrToInt(reg.ReadString('CurrentBuild')) >= 22000) and
-          (StrToInt(reg.ReadString('CurrentBuildNumber')) >= 22000);
-      except
-        on E: EAbort do
-        begin
-          Abort;
-        end;
-        on E: Exception do
-        begin
-          Result := False;
-        end;
-      end;
-      reg.CloseKey;
-    end;
-  finally
-    FreeAndNil(reg);
-  end;
+  Result :=
+    FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) + 'HsInfo2.exe')  or // do not localize
+    FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) + 'HsInfo32.exe') or // do not localize
+    FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) + 'HsInfo64.exe');   // do not localize
 end;
 
-function Crw11_IstInstalliert: boolean;
+function Modus_CORA_Verzeichnis: boolean;
+begin
+  Result :=
+    FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) + 'CORA_Verwaltung.exe') or // do not localize
+    FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) + 'CORA_Verwaltung64.exe'); // do not localize
+end;
+
+{$REGION 'Crystal Reports Version Checks'}
+
+function _Crw_IstInstalliert(CrwVersion: integer; WantBits: integer; IncompatBelow, IncompatAfter: TDateTime): boolean;
 var
   testFile, key: string;
   reg: TRegistry;
 begin
   reg := TRegistry.Create;
   try
-    reg.RootKey := HKEY_LOCAL_MACHINE;
-    if (WindowsBits = 64) and not IsWow64 then
+    if CrwVersion < 90 then
     begin
-      // CRW11 ist IMMER 64 Bit, deshalb brauchen wir in SOFTWARE\Business Objects\Suite 11.0\Crystal Reports gar nicht erst zu suchen
-      key := 'SOFTWARE\WOW6432Node\Business Objects\Suite 11.0\Crystal Reports';
-      // testFile := 'C:\Program Files (x86)\Common Files\Business Objects\3.0\bin\crpe32.dll';
+      SetLength(testFile, MAX_PATH);
+      SetLength(testFile, GetSystemDirectory(PChar(testFile), MAX_PATH));
+      testFile := IncludeTrailingPathDelimiter(testFile) + 'CRPE32.DLL';
     end
     else
     begin
-      key := 'SOFTWARE\Business Objects\Suite 11.0\Crystal Reports';
-      // testFile := 'C:\Program Files\Common Files\Business Objects\3.0\bin\crpe32.dll';
+      {$REGION 'Fetch crpe32.dll location from Registry (CRW >= 9.0)'}
+      if CrwVersion = 90 then
+        key := 'Crystal Decisions\9.0\Crystal Reports' // do not localize
+      else if CrwVersion = 100 then
+        key := 'Crystal Decisions\10.0\Crystal Reports' // do not localize
+      else if CrwVersion = 110 then
+        key := 'Business Objects\Suite 11.0\Crystal Reports' // do not localize
+      else if CrwVersion = 115 then
+        key := 'Business Objects\Suite 11.5\Crystal Reports' // do not localize
+      else if CrwVersion = 120 then
+        key := 'Business Objects\Suite 12.0\Crystal Reports' // do not localize
+      else if CrwVersion = 130 then
+        key := 'SAP BusinessObjects\Crystal Reports for .NET Framework 4.0\Crystal Reports' // do not localize
+      else if CrwVersion = 140 then
+        key := 'SAP BusinessObjects\Suite XI 4.0\Crystal Reports' // do not localize
+      else
+        Assert(false);
+
+      if WantBits = 32 then
+      begin
+        if (WindowsBits = 64) and not IsWow64 then
+          key := 'SOFTWARE\WOW6432Node\' + key // do not localize
+        else
+          key := 'SOFTWARE\' + key; // do not localize
+      end
+      else if WantBits = 64 then
+      begin
+        if WindowsBits <> 64 then
+        begin
+          Result := False;
+          Exit;
+        end;
+        key := 'SOFTWARE\' + key; // do not localize
+      end
+      else
+      begin
+        Assert(false);
+      end;
+
+      reg.RootKey := HKEY_LOCAL_MACHINE;
+      if reg.OpenKeyReadOnly(key) then
+      begin
+        testFile := IncludeTrailingPathDelimiter(reg.ReadString('CommonFiles')) + 'crpe32.dll'; // do not localize
+        reg.CloseKey;
+      end
+      else
+      begin
+        Result := False;
+        exit;
+      end;
+      {$ENDREGION}
     end;
-    if reg.OpenKeyReadOnly(key) then
-    begin
-      testFile := IncludeTrailingPathDelimiter(reg.ReadString('CommonFiles')) +
-        'crpe32.dll';
-      reg.CloseKey;
-    end
-    else
-    begin
-      Result := False;
-      exit;
-    end;
+
+    {$REGION 'Does crpe32.dll exist?'}
     if not FileExists(testFile) then
     begin
       Result := False;
       exit;
     end;
-    if FileDateToDateTime(FileAge(testFile)) > Encodedate(2006, 1, 1) then
+    {$ENDREGION}
+
+    {$REGION 'Is crpe32.dll marked as incompatible?'}
+    if ((IncompatBelow > 0) and (FileDateToDateTime(FileAge(testFile)) < IncompatBelow)) or
+       ((IncompatAfter > 0) and (FileDateToDateTime(FileAge(testFile)) > IncompatAfter)) then
     begin
       Result := False;
       exit;
-    end; // Runtime aus 2006 verursacht Probleme (Ticket 53942, 54766, 54770)
+    end;
+    {$ENDREGION}
+
     Result := True;
   finally
     FreeAndNil(reg);
   end;
 end;
 
-function Crw13_IstInstalliert: boolean;
+function Crw11_IstInstalliert: boolean;
 begin
-  if WindowsBits = 64 then
-    result := Crw13_64_IstInstalliert
-  else
-    result := Crw13_32_IstInstalliert;
-end;
-
-function Crw13_32_IstInstalliert: boolean;
-var
-  testFile: string;
-begin
-  if WindowsBits = 64 then
+  if Modus_CORA_Verzeichnis then
   begin
-    testFile :=
-      'C:\Program Files (x86)\SAP BusinessObjects\Crystal Reports for .NET Framework 4.0\Common\SAP BusinessObjects Enterprise XI 4.0\win32_x86\crpe32.dll';
-    if not FileExists(testFile) then
-    begin
-      Result := False;
-      exit;
-    end;
-    if FileDateToDateTime(FileAge(testFile)) < Encodedate(2020, 1, 1) then
-    begin
-      // Runtime aus 2014 verursacht Probleme (Ticket 60253)
-      Result := False;
-      exit;
-    end;
+    Result :=
+      // CRW 11.0 Runtime 11.0.0.2287 aus 2006 verursacht Probleme (Tickets 53942, 54766, 54770)
+      _Crw_IstInstalliert(110, 32, 0, Encodedate(2006, 1, 1)) or
+      // CRW 11.5 keine Probleme bekannt
+      _Crw_IstInstalliert(115, 32, 0, 0) or
+      // CRW 12.x keine Probleme bekannt
+      _Crw_IstInstalliert(120, 32, 0, 0);
   end
   else
   begin
-    testFile :=
-      'C:\Program Files\SAP BusinessObjects\Crystal Reports for .NET Framework 4.0\Common\SAP BusinessObjects Enterprise XI 4.0\win32_x86\crpe32.dll';
-    if not FileExists(testFile) then
-    begin
-      Result := False;
-      exit;
-    end;
-    if FileDateToDateTime(FileAge(testFile)) < Encodedate(2020, 1, 1) then
-    begin
-      // Runtime aus 2014 verursacht Probleme (Ticket 60253)
-      Result := False;
-      exit;
-    end;
-    Result := True;
+    Result := _Crw_IstInstalliert(110, 32, 0, 0);
+  end;
+end;
+
+function Crw13_IstInstalliert: boolean;
+begin
+  if WindowsBits = 64 then
+    Result := Crw13_64_IstInstalliert
+  else
+    Result := Crw13_32_IstInstalliert;
+end;
+
+function Crw13_32_IstInstalliert: boolean;
+begin
+  if Modus_CORA_Verzeichnis then
+  begin
+    // Runtime aus 2014 verursacht Probleme (Ticket 60253). Setze Grenze <= 2020
+    Result := _Crw_IstInstalliert(130, 32, Encodedate(2020, 1, 1), 0) or
+              _Crw_IstInstalliert(140, 32, Encodedate(2020, 1, 1), 0);
+  end
+  else
+  begin
+    Result := _Crw_IstInstalliert(130, 32, 0, 0);
   end;
 end;
 
 function Crw13_64_IstInstalliert: boolean;
-var
-  testFile: string;
 begin
-  if WindowsBits = 64 then
+  if Modus_CORA_Verzeichnis then
   begin
-    // sic! Die 64 Bit crpe32.dll liegt wirklich in "Program Files (x86)" !
-    testFile :=
-      'C:\Program Files (x86)\SAP BusinessObjects\Crystal Reports for .NET Framework 4.0\Common\SAP BusinessObjects Enterprise XI 4.0\win64_x64\crpe32.dll';
-    if not FileExists(testFile) then
-    begin
-      Result := False;
-      exit;
-    end;
-    if FileDateToDateTime(FileAge(testFile)) < Encodedate(2020, 1, 1) then
-    begin
-      // Runtime aus 2014 verursacht Probleme (Ticket 60253)
-      Result := False;
-      exit;
-    end;
-    Result := True;
+    // Runtime aus 2014 verursacht Probleme (Ticket 60253). Setze Grenze <= 2020
+    Result := _Crw_IstInstalliert(130, 64, Encodedate(2020, 1, 1), 0) or
+              _Crw_IstInstalliert(140, 64, Encodedate(2020, 1, 1), 0);
   end
   else
   begin
-    Result := false; // Auf 32 Bit Windows kann 64 Bit nicht installiert sein, bzw. es würde nix bringen
-    (*
-    testFile :=
-      'C:\Program Files\SAP BusinessObjects\Crystal Reports for .NET Framework 4.0\Common\SAP BusinessObjects Enterprise XI 4.0\win64_x64\crpe32.dll';
-    if not FileExists(testFile) then
-    begin
-      Result := False;
-      exit;
-    end;
-    if FileDateToDateTime(FileAge(testFile)) < Encodedate(2020, 1, 1) then
-    begin
-      // Runtime aus 2014 verursacht Probleme (Ticket 60253)
-      Result := False;
-      exit;
-    end;
-    Result := True;
-    *)
+    Result := _Crw_IstInstalliert(130, 64, 0, 0);
   end;
 end;
+
+{$ENDREGION}
+
+{$REGION 'Visual C++ Runtime Version Checks'}
 
 function IsVCRuntime2022_32Bit_Installed: boolean;
 var
@@ -2179,7 +2193,7 @@ begin
   try
     reg.RootKey := HKEY_LOCAL_MACHINE;
 
-    // Prüfe den Standardpfad für 32-Bit Runtime
+    // PrÃ¼fe den Standardpfad fÃ¼r 32-Bit Runtime
     if reg.OpenKeyReadOnly
       ('SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x86') then
     begin
@@ -2188,7 +2202,7 @@ begin
       reg.CloseKey;
     end;
 
-    // Prüfe den WOW6432Node-Pfad für 32-Bit Programme unter 64-Bit Windows
+    // PrÃ¼fe den WOW6432Node-Pfad fÃ¼r 32-Bit Programme unter 64-Bit Windows
     if not Result and (WindowsBits = 64) and not IsWow64 and
       reg.OpenKeyReadOnly
       ('SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\x86') then
@@ -2211,7 +2225,7 @@ begin
   try
     reg.RootKey := HKEY_LOCAL_MACHINE;
 
-    // Prüfe den Standardpfad für 32-Bit Runtime
+    // PrÃ¼fe den Standardpfad fÃ¼r 32-Bit Runtime
     if reg.OpenKeyReadOnly
       ('SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x86') then
     begin
@@ -2220,7 +2234,7 @@ begin
       reg.CloseKey;
     end;
 
-    // Prüfe den WOW6432Node-Pfad für 32-Bit Programme unter 64-Bit Windows
+    // PrÃ¼fe den WOW6432Node-Pfad fÃ¼r 32-Bit Programme unter 64-Bit Windows
     if (Result = '') and (WindowsBits = 64) and not IsWow64 and
       reg.OpenKeyReadOnly
       ('SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\x86') then
@@ -2243,7 +2257,7 @@ begin
   try
     reg.RootKey := HKEY_LOCAL_MACHINE;
 
-    // Prüfe den Standardpfad für 64-Bit Runtime
+    // PrÃ¼fe den Standardpfad fÃ¼r 64-Bit Runtime
     if reg.OpenKeyReadOnly
       ('SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64') then
     begin
@@ -2252,7 +2266,7 @@ begin
       reg.CloseKey;
     end;
 
-    // Prüfe den WOW6432Node-Pfad für 32-Bit Programme unter 64-Bit Windows
+    // PrÃ¼fe den WOW6432Node-Pfad fÃ¼r 32-Bit Programme unter 64-Bit Windows
     // JA! Die Info, ob 64 Bit installiert ist, steht wirklich im Wow64 Node!
     // Computer\HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\X64
     if not Result and (WindowsBits = 64) and not IsWow64 and
@@ -2277,7 +2291,7 @@ begin
   try
     reg.RootKey := HKEY_LOCAL_MACHINE;
 
-    // Prüfe den Standardpfad für 64-Bit Runtime
+    // PrÃ¼fe den Standardpfad fÃ¼r 64-Bit Runtime
     if reg.OpenKeyReadOnly
       ('SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64') then
     begin
@@ -2286,7 +2300,7 @@ begin
       reg.CloseKey;
     end;
 
-    // Prüfe den WOW6432Node-Pfad für 32-Bit Programme unter 64-Bit Windows
+    // PrÃ¼fe den WOW6432Node-Pfad fÃ¼r 32-Bit Programme unter 64-Bit Windows
     // JA! Die Info, ob 64 Bit installiert ist, steht wirklich im Wow64 Node!
     // Computer\HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\X64
     if (Result = '') and (WindowsBits = 64) and not IsWow64 and
@@ -2301,6 +2315,8 @@ begin
     FreeAndNil(reg);
   end;
 end;
+
+{$ENDREGION}
 
 function IsWow64: boolean;
 {$IFDEF WIN64}
@@ -2548,11 +2564,11 @@ begin
     RaiseLastOSError;
   try
     DateTimeToSystemTime(DateTimeToUTC(DateTime), SystemTime);
-    // DateTime zu DateTimeToUTC(DateTime) geändert, DM 30.03.2023
+    // DateTime zu DateTimeToUTC(DateTime) geÃ¤ndert, DM 30.03.2023
     if not SystemTimeToFileTime(SystemTime, FileTime) then
       RaiseLastOSError;
     if not SetFileTime(Handle, @FileTime, @FileTime, @FileTime) then
-      // Modification + AccessTime hinzugefügt, nicht nur Create
+      // Modification + AccessTime hinzugefÃ¼gt, nicht nur Create
       RaiseLastOSError;
   finally
     CloseHandle(Handle);
@@ -2703,7 +2719,7 @@ begin
       Result := True;
 end;
 
-procedure FilePutContentsA(filename, binary: ansistring);
+procedure FilePutContentsA(const filename: string; const binary: AnsiString);
 var
   fs: TFileStream;
 begin
@@ -2715,7 +2731,7 @@ begin
   end;
 end;
 
-procedure FilePutContentsW(filename, binary: WideString);
+procedure FilePutContentsW(const filename: string; const binary: WideString);
 var
   fs: TFileStream;
 begin
@@ -2821,10 +2837,11 @@ begin
   ChangeFSRedirection(True);
   try
     // Warum FS Umleitung deaktivieren? (Nur 32 Bit EXE auf 64 Bit OS)
-    // Mit der WoW64-Weiterleitung würde ein 32-Bit Prozess bevorzugt
-    // 32-Bit Anwendungen öffnen. Das heißt z.B. kein Snipping-Tool!
+    // Mit der WoW64-Weiterleitung wÃ¼rde ein 32-Bit Prozess bevorzugt
+    // 32-Bit Anwendungen Ã¶ffnen. Das heiÃŸt z.B. kein Snipping-Tool!
     Result := ShellExecute(HWND, Operation, PChar(testExe), Parameters,
       Directory, ShowCmd);
+    if GetLastError = ERROR_CANCELLED then result := SE_ERR_ACCESSDENIED;
   finally
     ChangeFSRedirection(False);
   end;
@@ -2964,7 +2981,7 @@ begin
 
 {$REGION 'PowerShell (bevorzugt)'}
   // Wir machen es so, weil wir dann automatisch Admin-Rechte einfordern, und weil Windows Server kein FwPolicy2 hat!
-  // Hinweis: ShellExecuteWait funktioniert nicht. Nach dem UAC Dialog springt die Funktion zurück zum Programmcode
+  // Hinweis: ShellExecuteWait funktioniert nicht. Nach dem UAC Dialog springt die Funktion zurÃ¼ck zum Programmcode
   if ShellExecute64(0, 'runas', 'powershell',
     PChar('-command "New-NetFirewallRule -DisplayName ''' + Name +
     ''' -Direction Inbound -Action Allow -Protocol TCP -LocalPort ' +
@@ -2981,8 +2998,8 @@ begin
     exit;
 {$ENDREGION}
 {$REGION 'netsh (deprecated)'}
-  // netsh ist veraltet und wird in Kürze entfernt, daher haben wir zuerst PowerShell probiert
-  // Hinweis: ShellExecuteWait funktioniert nicht. Nach dem UAC Dialog springt die Funktion zurück zum Programmcode
+  // netsh ist veraltet und wird in KÃ¼rze entfernt, daher haben wir zuerst PowerShell probiert
+  // Hinweis: ShellExecuteWait funktioniert nicht. Nach dem UAC Dialog springt die Funktion zurÃ¼ck zum Programmcode
   if ShellExecute64(0, 'runas', 'netsh',
     PChar('advfirewall firewall add rule name="' + Name +
     '" dir=in action=allow protocol=TCP localport=' + intToStr(port)), '',
@@ -3000,7 +3017,7 @@ begin
 {$ENDREGION}
 {$REGION 'ActiveX/OLE'}
 
-  // Sollte es jetzt immer noch nicht geklappt haben, probieren wir es noch einmal über OLE
+  // Sollte es jetzt immer noch nicht geklappt haben, probieren wir es noch einmal Ã¼ber OLE
   // Vorsicht: ActiveX muss initialisiert sein (CoInitialize) und man braucht Adminrechte!
 
   // https://theroadtodelphi.com/2013/11/21/using-the-windows-firewall-with-advanced-security-scripting-api-and-delphi/#Adding%20a%20Protocol%20Rule
@@ -3124,9 +3141,9 @@ begin
     siz := FileSize(filename);
     if siz > 0 then
       SL.text := StringOfChar('@', siz);
-    // TODO: Das ist recht langsam. Besser wäre ein FileStream
+    // TODO: Das ist recht langsam. Besser wÃ¤re ein FileStream
     SL.SaveToFile(filename);
-    // Datei überschreiben, damit Undelete tools nichts wiederherstellen können
+    // Datei Ã¼berschreiben, damit Undelete tools nichts wiederherstellen kÃ¶nnen
   finally
     FreeAndNil(SL);
   end;
@@ -3192,7 +3209,7 @@ end;
 
 function StrgGedrueckt(key, Buchstabe: char): boolean;
 begin
-  // Bei OnKeyPress wird Strg+A als Key=#1 , Strg+B als Key=#2 übergeben usw.
+  // Bei OnKeyPress wird Strg+A als Key=#1 , Strg+B als Key=#2 Ã¼bergeben usw.
   // Vorsicht: Key=#13 ist aber beispielsweise ENTER und nicht Strg+M !
   // if Ord(Key) < Ord('A') then Key := Chr(Ord(Key) - 1 + Ord('A'));
   if Ord(key) <= 26 then
@@ -3203,13 +3220,13 @@ begin
   Result := (GetKeyState(VK_CONTROL) < { down } 0) and
     (GetKeyState(VK_SHIFT) >= { up } 0) and
     (GetKeyState(VK_MENU { Alt! } ) >= { up } 0) and
-  // bei VK_MENU handelt es sich um die Alt-Taste, nicht um die Menü-Taste (= VK_APPS)
+  // bei VK_MENU handelt es sich um die Alt-Taste, nicht um die MenÃ¼-Taste (= VK_APPS)
     (key = upcase(Buchstabe));
 end;
 
 function StrgShiftGedrueckt(key, Buchstabe: char): boolean;
 begin
-  // Bei OnKeyPress wird Strg+A als Key=#1 , Strg+B als Key=#2 übergeben usw.
+  // Bei OnKeyPress wird Strg+A als Key=#1 , Strg+B als Key=#2 Ã¼bergeben usw.
   // Vorsicht: Key=#13 ist aber beispielsweise ENTER und nicht Strg+M !
   if Ord(key) < Ord('A') then
     key := Chr(Ord(key) - 1 + Ord('A'));
@@ -3219,7 +3236,7 @@ begin
   Result := (GetKeyState(VK_CONTROL) < { down } 0) and
     (GetKeyState(VK_SHIFT) < { down } 0) and
     (GetKeyState(VK_MENU { Alt! } ) >= { up } 0) and
-  // bei VK_MENU handelt es sich um die Alt-Taste, nicht um die Menü-Taste (= VK_APPS)
+  // bei VK_MENU handelt es sich um die Alt-Taste, nicht um die MenÃ¼-Taste (= VK_APPS)
     (key = upcase(Buchstabe));
 end;
 
@@ -3354,7 +3371,7 @@ end;
 
 function DayOfWeekGerman(ADate: TDateTime): integer;
 begin
-  ADate := Trunc(ADate); // hinzugefügt DM 17.08.2022
+  ADate := Trunc(ADate); // hinzugefÃ¼gt DM 17.08.2022
 
   // https://www.delphipraxis.net/86137-kalenderwoche-ermitteln.html
   Result := DayOfWeek(ADate) - 1;
@@ -3367,7 +3384,7 @@ var
   Day: integer;
   Y, M, d: Word;
 begin
-  A := Trunc(A); // hinzugefügt DM 17.08.2022
+  A := Trunc(A); // hinzugefÃ¼gt DM 17.08.2022
 
   // https://www.delphipraxis.net/86137-kalenderwoche-ermitteln.html
   Day := DayOfWeekGerman(A);
@@ -3377,10 +3394,10 @@ end;
 
 procedure SetGermanLocale;
 begin
-  // Damit CORA auch auf ausländischen Rechnern korrekt läuft, hier die
+  // Damit CORA auch auf auslÃ¤ndischen Rechnern korrekt lÃ¤uft, hier die
   // Deutschen Locale
 
-  FormatSettings.CurrencyString := '€';
+  FormatSettings.CurrencyString := 'â‚¬';
   FormatSettings.CurrencyFormat := 3;
   FormatSettings.NegCurrFormat := 8;
   FormatSettings.ThousandSeparator := '.';
@@ -3410,7 +3427,7 @@ begin
 
   FormatSettings.LongMonthNames[1] := 'Januar';
   FormatSettings.LongMonthNames[2] := 'Februar';
-  FormatSettings.LongMonthNames[3] := 'März';
+  FormatSettings.LongMonthNames[3] := 'MÃ¤rz';
   FormatSettings.LongMonthNames[4] := 'April';
   FormatSettings.LongMonthNames[5] := 'Mai';
   FormatSettings.LongMonthNames[6] := 'Juni';
@@ -3654,7 +3671,7 @@ begin
   try
     reg.RootKey := HKEY_CURRENT_USER;
     if reg.KeyExists(TheKey) then
-      if reg.OpenKey(TheKey, False) then
+      if reg.OpenKeyReadOnly(TheKey) then
         try
           if reg.ValueExists(TheValue) then
             Result := reg.ReadInteger(TheValue) = 0;
@@ -3675,7 +3692,11 @@ begin
   Result := False;
   while p^ <> #0 do
   begin
-    if not(p^ in ['0' .. '9']) then
+    {$IFDEF UNICODE}
+    if not CharInSet(p^, ['0' .. '9']) then
+    {$ELSE}
+    if not (p^ in ['0' .. '9']) then
+    {$ENDIF}
       exit;
     inc(p);
   end;
@@ -3711,7 +3732,7 @@ begin
   Result := UTCToLocalDateTime(UTC);
 end;
 
-// Prüft 32- und 64-Bit
+// PrÃ¼ft 32- und 64-Bit
 function IsOdbcDriverInstalled(const DriverName: string): boolean;
 var
   reg: TRegistry;
@@ -3779,8 +3800,7 @@ var
 begin
   try
     s1 := GetWMIstring('.', 'root\CIMV2', 'Win32_OperatingSystem', 'Caption');
-    s2 := GetWMIstring('.', 'root\CIMV2', 'Win32_OperatingSystem',
-      'OSArchitecture');
+    s2 := GetWMIstring('.', 'root\CIMV2', 'Win32_OperatingSystem', 'OSArchitecture');
     Result := Format('%s (%s)', [s1, s2]);
   except
     on E: EAbort do
@@ -3789,9 +3809,9 @@ begin
     end;
     on E: Exception do
     begin
-      if IsWindows11 then
+      if GetWindowsVersion >= 11 then
       begin
-        Result := 'Windows 11';
+        Result := 'Windows ' + IntToStr(GetWindowsVersion);
         exit;
       end;
 
@@ -3833,12 +3853,12 @@ begin
   if not FileExists(FileName) then
     Exit;
 
-  // Sicherheitsattribute für Zugriff ohne Vererbung
+  // Sicherheitsattribute fÃ¼r Zugriff ohne Vererbung
   SecurityAttr.nLength := SizeOf(TSecurityAttributes);
   SecurityAttr.bInheritHandle := False;
   SecurityAttr.lpSecurityDescriptor := nil;
 
-  // Versuch, die Datei mit GENERIC_READ zu öffnen
+  // Versuch, die Datei mit GENERIC_READ zu Ã¶ffnen
   hFile := CreateFile(PChar(FileName),
                       GENERIC_READ,
                       FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE,
@@ -3861,14 +3881,14 @@ var
 begin
   Result := False;
 
-  // Sicherheitsattribute für Zugriff ohne Vererbung
+  // Sicherheitsattribute fÃ¼r Zugriff ohne Vererbung
   SecurityAttr.nLength := SizeOf(TSecurityAttributes);
   SecurityAttr.bInheritHandle := False;
   SecurityAttr.lpSecurityDescriptor := nil;
 
   if FileExists(FileName) then
   begin
-    // Datei existiert: versuchen mit GENERIC_WRITE zu öffnen
+    // Datei existiert: versuchen mit GENERIC_WRITE zu Ã¶ffnen
     hFile := CreateFile(PChar(FileName),
                         GENERIC_WRITE,
                         FILE_SHARE_READ or FILE_SHARE_WRITE,
@@ -3919,7 +3939,7 @@ begin
   Lib := LoadLibraryEx(PChar(FileName), 0, LOAD_LIBRARY_AS_DATAFILE);
   if Lib <> 0 then
   begin
-    // Nur Metadaten geladen, keine Abhängigkeiten geprüft
+    // Nur Metadaten geladen, keine AbhÃ¤ngigkeiten geprÃ¼ft
     FreeLibrary(Lib);
   end;
 
@@ -4109,7 +4129,7 @@ function SQL4KBSektor_AutoAdjust: boolean;
     reg := TRegistry.Create;
     try
       reg.RootKey := HKEY_LOCAL_MACHINE;
-      if reg.OpenKey('SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device', false) then
+      if reg.OpenKeyReadOnly('SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device') then
       begin
         result := reg.ValueExists('ForcedPhysicalSectorSizeInBytes') and
              (reg.ReadMultiString('ForcedPhysicalSectorSizeInBytes')[0] = '* 4095');
@@ -4280,13 +4300,17 @@ begin
   Result := False;
 
   // Ensure the EAN code has exactly 13 digits
-  // Anmerkung: Auch möglich aber unüblich: EAN-9 und EAN-14
+  // Anmerkung: Auch mÃ¶glich aber unÃ¼blich: EAN-9 und EAN-14
   if (Length(EANCode) <> 8) and (Length(EANCode) <> 13) then
     Exit;
 
   // Check if all characters are digits
   for i := 1 to Length(EANCode) do
+    {$IFDEF UNICODE}
+    if not CharInSet(EANCode[i], ['0'..'9']) then
+    {$ELSE}
     if not (EANCode[i] in ['0'..'9']) then
+    {$ENDIF}
       Exit;
 
   SumOdd := 0;
@@ -4332,6 +4356,92 @@ begin
     result := (cent + rundenAufCentAnzahl - rest) / 100   // ThlUtils.PreisAufrunden( 12.93, 2, false) ->  12.95
   else
     result := (cent - rundenAufCentAnzahl - rest) / 100;  // ThlUtils.PreisAufrunden(-12.93, 2, false) -> -12.95
+end;
+
+type
+  PMyGUID = ^TGUID;
+
+function WinVerifyTrust(
+  hWnd: HWND;
+  pgActionID: PMyGUID;
+  pWVTData: Pointer
+): Longint; stdcall; external 'wintrust.dll';
+
+function VerifyAuthenticode(const FileName: string): Boolean;
+
+const
+  WINTRUST_ACTION_GENERIC_VERIFY_V2: TGUID =
+    '{00AAC56B-CD44-11D0-8CC2-00C04FC295EE}';
+
+  WTD_UI_NONE = 2;
+  WTD_REVOKE_NONE = 0;
+  WTD_CHOICE_FILE = 1;
+  WTD_STATEACTION_VERIFY = 1;
+  WTD_STATEACTION_CLOSE = 2;
+  WTD_UICONTEXT_EXECUTE = 0;
+
+type
+  PWinTrustFileInfo = ^TWinTrustFileInfo;
+  TWinTrustFileInfo = record
+    cbStruct: DWORD;
+    pcwszFilePath: PWideChar;
+    hFile: THandle;
+    pgKnownSubject: PMyGUID;
+  end;
+
+  TWinTrustData = record
+    cbStruct: DWORD;
+    pPolicyCallbackData: Pointer;
+    pSIPClientData: Pointer;
+    dwUIChoice: DWORD;
+    fdwRevocationChecks: DWORD;
+    dwUnionChoice: DWORD;
+    pFile: PWinTrustFileInfo;
+    dwStateAction: DWORD;
+    hWVTStateData: THandle;
+    pwszURLReference: PWideChar;
+    dwProvFlags: DWORD;
+    dwUIContext: DWORD;
+    pSignatureSettings: Pointer;
+  end;
+
+var
+  FullName: UnicodeString;
+  ActionID: TGUID;
+  FileInfo: TWinTrustFileInfo;
+  TrustData: TWinTrustData;
+  Status: Longint;
+begin
+  Result := False;
+
+  if not FileExists(FileName) then
+    Exit;
+
+  FullName := ExpandFileName(FileName);
+
+  FillChar(FileInfo, SizeOf(FileInfo), 0);
+  FileInfo.cbStruct := SizeOf(FileInfo);
+  FileInfo.pcwszFilePath := PWideChar(FullName);
+
+  FillChar(TrustData, SizeOf(TrustData), 0);
+  TrustData.cbStruct := SizeOf(TrustData);
+  TrustData.dwUIChoice := WTD_UI_NONE;
+  TrustData.fdwRevocationChecks := WTD_REVOKE_NONE;
+  TrustData.dwUnionChoice := WTD_CHOICE_FILE;
+  TrustData.pFile := @FileInfo;
+  TrustData.dwStateAction := WTD_STATEACTION_VERIFY;
+  TrustData.dwUIContext := WTD_UICONTEXT_EXECUTE;
+
+  ActionID := WINTRUST_ACTION_GENERIC_VERIFY_V2;
+
+  Status := WinVerifyTrust(0, @ActionID, @TrustData);
+
+  try
+    Result := Status = ERROR_SUCCESS;
+  finally
+    TrustData.dwStateAction := WTD_STATEACTION_CLOSE;
+    WinVerifyTrust(0, @ActionID, @TrustData);
+  end;
 end;
 
 end.

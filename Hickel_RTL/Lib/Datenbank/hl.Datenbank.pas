@@ -1,8 +1,8 @@
-unit hl.Datenbank;
+ï»¿unit hl.Datenbank;
 
-// DM: Dies ermöglicht, dass eine verschachtelte Transaktion nicht zum Fehler
-// führt. Allerdings ist diese Funktionalität gefährlich, denn ein Rollback
-// in einer verschachtelten Transaktion würde "verschluckt" werden.
+// DM: Dies ermÃ¶glicht, dass eine verschachtelte Transaktion nicht zum Fehler
+// fÃ¼hrt. Allerdings ist diese FunktionalitÃ¤t gefÃ¤hrlich, denn ein Rollback
+// in einer verschachtelten Transaktion wÃ¼rde "verschluckt" werden.
 // Daher deaktiviert.
 { .$IFDEF TransaktionsTiefeAutomatik }
 
@@ -20,14 +20,14 @@ type
   /// <b>lmFehlerAnzeigenUndAbbrechen</b>: Exception wird angezeigt, Programmfluss wird abgebrochen.<br />
   /// <b>lmExceptionWerfen</b>: Bei einem Fehler wird eine echte Exception geworfen.<br />
   /// <b>lmBeiFehlerAbbrechen</b>: Bei einem Fehler wird der Programmfluss abgebrochen, allerdings ohne Fehlermeldung.<br />
-  /// <b>lmFehlerIgnorieren</b>: Es wird trotz Fehler bei der nächsten Zeile weitergemacht. ACHTUNG: Nicht zusammen mit "WithTransAction" nutzen.<br />
-  /// <b>lmFehlerAnzeigenUndWeitermachen</b>: Es wird trotz Fehler bei der nächsten Zeile weitergemacht, allerdings wird der Fehler angezeigt. ACHTUNG: Nicht zusammen mit "WithTransAction" nutzen.
+  /// <b>lmFehlerIgnorieren</b>: Es wird trotz Fehler bei der nÃ¤chsten Zeile weitergemacht. ACHTUNG: Nicht zusammen mit "WithTransAction" nutzen.<br />
+  /// <b>lmFehlerAnzeigenUndWeitermachen</b>: Es wird trotz Fehler bei der nÃ¤chsten Zeile weitergemacht, allerdings wird der Fehler angezeigt. ACHTUNG: Nicht zusammen mit "WithTransAction" nutzen.
   /// </summary>
   TExecSQLListMode = (lmFehlerAnzeigenUndAbbrechen, lmExceptionWerfen,
     lmBeiFehlerAbbrechen, lmFehlerIgnorieren, lmFehlerAnzeigenUndWeitermachen);
 
 type
-  // Das wird benötigt, da TField an ein Datenbankfeld gebunden ist
+  // Das wird benÃ¶tigt, da TField an ein Datenbankfeld gebunden ist
   ThlDatenbankFeld = record
   private
     mValue: hlString;
@@ -78,8 +78,8 @@ type
     procedure CreateStandard(Datenbank, Server: string;
       AnmeldungAlsBenutzer: boolean; AConnectionTimeout: integer = 0);
 
-    /// <summary>Die holt jeweils den nächsten (und nur den einen) Befehl aus der Stringliste und speichert diesen ohne Zeilenumbrüche im result.</summary>
-    /// <param name="ListFile">In dieser Stringliste werden die Befehle, die das File enthält gespeichert. Sie ist als var angelegt, d.h. diue aufrufende Funktion oder Procedure kann hier Werte zurückerhalten.</param>
+    /// <summary>Die holt jeweils den nÃ¤chsten (und nur den einen) Befehl aus der Stringliste und speichert diesen ohne ZeilenumbrÃ¼che im result.</summary>
+    /// <param name="ListFile">In dieser Stringliste werden die Befehle, die das File enthÃ¤lt gespeichert. Sie ist als var angelegt, d.h. diue aufrufende Funktion oder Procedure kann hier Werte zurÃ¼ckerhalten.</param>
     class function GetBefehlszeile(ListFile: Tstringlist): string;
     function GetCommandTimeout: integer;
     procedure SetCommandTimeout(const value: integer);
@@ -97,10 +97,10 @@ type
     procedure ConnBeforeDisconnect(Sender: TObject); virtual;
 
     /// <summary>Ersetzt /**/ durch einen Zeilenumbruch und /*.*/ durch ein Semikolon mit einem Zeilenumbruch.</summary>
-    /// <remarks>Wird von ExecSqlList und SaveSqlListToFile verwendet, damit Trigger trotz ReorgSqlList trotzdem noch gescheit aussehen und auch komplizierte Programmabläufe (in Triggern), die Semikolons benötigen, realisiert werden können</remarks>
+    /// <remarks>Wird von ExecSqlList und SaveSqlListToFile verwendet, damit Trigger trotz ReorgSqlList trotzdem noch gescheit aussehen und auch komplizierte ProgrammablÃ¤ufe (in Triggern), die Semikolons benÃ¶tigen, realisiert werden kÃ¶nnen</remarks>
     class procedure ErweitereSQLZeile(var zeile: string);
 
-    /// <remarks>Achtung! Nicht benutzen, um Tabellen zu initialisieren! Die Funktionen SetConnection CreateNewADOQuery und CreateNewADOTable sollen verwendet werden sollen. (Diese kümmern sich darum, dass EnableBCD auch wirklich überall verwendet wird.) Ebenfalls nicht verwenden, um eine SQL-Query durchzuführen, da sich die Funktion ExecSQL darum kümmert, dass bestehende Transaktionen im Fehlerfall abgebrochen werden.</remarks>
+    /// <remarks>Achtung! Nicht benutzen, um Tabellen zu initialisieren! Die Funktionen SetConnection CreateNewADOQuery und CreateNewADOTable sollen verwendet werden sollen. (Diese kÃ¼mmern sich darum, dass EnableBCD auch wirklich Ã¼berall verwendet wird.) Ebenfalls nicht verwenden, um eine SQL-Query durchzufÃ¼hren, da sich die Funktion ExecSQL darum kÃ¼mmert, dass bestehende Transaktionen im Fehlerfall abgebrochen werden.</remarks>
     property Connection: TAdoConnection read mConnection;
   public
     class var Debug: ThlSQLDebugEvent;
@@ -147,9 +147,9 @@ type
       controlsEnabled: boolean = false): ThlDataSet; overload;
 
     /// <summary>
-    /// Führt eine Query aus und liefert den eingefügten AutoIncrement-Wert zurück
+    /// FÃ¼hrt eine Query aus und liefert den eingefÃ¼gten AutoIncrement-Wert zurÃ¼ck
     /// </summary>
-    /// <param name="query">Die SQL-Abfrage die ausgeführt werden soll.
+    /// <param name="query">Die SQL-Abfrage die ausgefÃ¼hrt werden soll.
     /// Es muss sich um einen INSERT-Befehl handeln oder einen vergleichbaren Befehl,
     /// der die SQL-Session-Variable @@IDENTITY beeinflusst.</param>
     /// <returns>Der angelegte AutoIncrement-Wert</returns>
@@ -206,23 +206,23 @@ type
     class procedure StaticSetConnection(x: TADODataSet;
       adoCon: TAdoConnection = nil); overload;
 
-    /// <summary>Setzt für alle TADOTable, TADOQuery etc. die "Connection"-Eigenschaft auf die Datenbankverbindung in hclMandanten. Außerdem wird EnableBCD auf False gesetzt.</summary>
+    /// <summary>Setzt fÃ¼r alle TADOTable, TADOQuery etc. die "Connection"-Eigenschaft auf die Datenbankverbindung in hclMandanten. AuÃŸerdem wird EnableBCD auf False gesetzt.</summary>
     procedure ConnectionsFuerFormKomponentenSetzen(aForm: TForm); overload; virtual;
     procedure ConnectionsFuerFormKomponentenSetzen(aForm: TFrame); overload; virtual;
 
-    /// <summary>Diese Funktion soll anstelle von x.Active=true verwendet werden. Sie sorgt dafür, dass alle per MasterSource verbundenen Tabellen ebenfalls reaktiviert werden.</summary>
+    /// <summary>Diese Funktion soll anstelle von x.Active=true verwendet werden. Sie sorgt dafÃ¼r, dass alle per MasterSource verbundenen Tabellen ebenfalls reaktiviert werden.</summary>
     class procedure ReaktiviereVerbindung(x: TDataset; aForm: TForm);
 
     class function DefaultCommandTimeout: integer;
 
-    /// <summary>Funktion lädt ein File, übersetzt den Inhalt in getrennte SQL-Befehle (;-separated) und speichert diese in je einem Eintrag in der Stringliste.</summary>
+    /// <summary>Funktion lÃ¤dt ein File, Ã¼bersetzt den Inhalt in getrennte SQL-Befehle (;-separated) und speichert diese in je einem Eintrag in der Stringliste.</summary>
     /// <param name="aFileName">Hier kommt das File, das gelden werden soll, mitsamt der Pfadangaben</param>
-    /// <param name="aList">In dieser Stringliste werden die Befehle, die das File enthält gespeichert. Sie ist als var angelegt, d.h. diue aufrufende Funktion oder Procedure kann hier Werte zurückerhalten.</param>
+    /// <param name="aList">In dieser Stringliste werden die Befehle, die das File enthÃ¤lt gespeichert. Sie ist als var angelegt, d.h. diue aufrufende Funktion oder Procedure kann hier Werte zurÃ¼ckerhalten.</param>
     class function FileToStringlist(aFileName: string;
       aList: Tstringlist): integer;
 
-    /// <summary>Hier wird eine übergeben Stringlist einfgach als Sql ausgeführt, diese Stringlist kann mehrere SQL-Befehle enthalten, Die Connection muss ebenfalls angegeben werden.</summary>
-    /// <param name="aList">Enthält die Liste der SQL-Befehle</param>
+    /// <summary>Hier wird eine Ã¼bergeben Stringlist einfgach als Sql ausgefÃ¼hrt, diese Stringlist kann mehrere SQL-Befehle enthalten, Die Connection muss ebenfalls angegeben werden.</summary>
+    /// <param name="aList">EnthÃ¤lt die Liste der SQL-Befehle</param>
     /// <param name="mode">siehe <see>TExecSQLListMode</see></param>
     /// <param name="WithTransaction">Wenn true, dann werden die SQL-Befehle in eine Transaktion gepackt.</param>
     /// <param name="timeout">Timeout in Sekunden</param>
@@ -234,9 +234,9 @@ type
 
     class procedure SaveSqlListToFile(aList: TStrings; fileName: string);
 
-    /// <summary>Funktion lädt ein File, übersetzt den Inhalt in getrennte SQL-Befehle (;-separated) und speichert diese in je einem Eintrag in der Stringliste.</summary>
-    /// <param name="aList">In dieser Stringliste werden die Befehle, die das File enthält gespeichert. Sie ist als var angelegt, d.h. diue aufrufende Funktion oder Procedure kann hier Werte zurückerhalten.</param>
-    /// <remarks>Vorsicht: Funktioniert nicht immer, z.B. werden "begin try" oder "begin catch" nicht als eigenständige Zeile angesehen und man darf kein ; verwenden.</remarks>
+    /// <summary>Funktion lÃ¤dt ein File, Ã¼bersetzt den Inhalt in getrennte SQL-Befehle (;-separated) und speichert diese in je einem Eintrag in der Stringliste.</summary>
+    /// <param name="aList">In dieser Stringliste werden die Befehle, die das File enthÃ¤lt gespeichert. Sie ist als var angelegt, d.h. diue aufrufende Funktion oder Procedure kann hier Werte zurÃ¼ckerhalten.</param>
+    /// <remarks>Vorsicht: Funktioniert nicht immer, z.B. werden "begin try" oder "begin catch" nicht als eigenstÃ¤ndige Zeile angesehen und man darf kein ; verwenden.</remarks>
     class function ReorgExecList(aList: TStrings): integer;
 
     (*
@@ -283,21 +283,21 @@ uses
 
 resourcestring
   StrGetScalarMitLeerem = 'GetScalar mit leerem SQL String aufgerufen';
-  StrFehlerSBeimAusfü = 'Fehler %s beim Ausführen der Query %s';
+  StrFehlerSBeimAusfÃ¼ = 'Fehler %s beim AusfÃ¼hren der Query %s';
   StrFehlerSBeimSQLV = 'Fehler %s beim SQL-Verbindungsaufbau in "%s"';
   StrHighResolutionTime = 'High resolution timer not availalbe!';
   StrFolgendeSQLQueryK =
     'Folgende SQL-Query konnte nicht an den Datenbank-Server gesendet werden, da die Verbindung bereits abgebaut wurde:';
   StrQueryFEHLGESCHLAGEN = 'Query FEHLGESCHLAGEN: %s bei Query %s';
   StrExceptionSAtQuer = 'Ausnahmefehler %s bei Datenbankabfrage %s';
-  StrFehlerSBeimAusfüTransaktion =
-    'Fehler %s beim Ausführen der Transaktion in ExecSqlList';
+  StrFehlerSBeimAusfÃ¼Transaktion =
+    'Fehler %s beim AusfÃ¼hren der Transaktion in ExecSqlList';
   StrAutoIncFehler = 'Kann keinen AutoIncrement-Wert feststellen!';
   StrInternerFehlerInS =
     'Interner Fehler in Sql_Scripts.ExecSqlList(): lmFehlerIgnorieren/lmFehlerAnzeigenUndWeitermachen und WithTransAction sind nicht vereinbar. Bitte melden Sie den Fehler an HickelSOFT.';
 
 var
-  { Timer für Debugging }
+  { Timer fÃ¼r Debugging }
   iFrequency, iTimerStart, iTimerEnd: int64;
 
 procedure _TimerStart;
@@ -453,7 +453,7 @@ begin
   if not controlsEnabled then
   begin
     Result.DisableControls;
-    // Mach iterationen viel schneller, auch wenn keine GUI dran hängt!
+    // Mach iterationen viel schneller, auch wenn keine GUI dran hÃ¤ngt!
   end;
 end;
 
@@ -524,15 +524,26 @@ procedure ThlDatenbank.CreateStandard(Datenbank, Server: string;
 
     sqlConnStr := sqlConnStr + 'Initial Catalog=' + Datenbank + ';';
 
-    // 127.0.0.1 darf bei NT-Auth nicht verwendet werden, sonst kommt "SQL Server Network Interfaces: Die zu überprüfende Nachricht ist nicht in Folge"
-    sqlConnStr := sqlConnStr + 'Data Source=' + StringReplace(Server, '127.0.0.1', 'localhost', [rfReplaceAll]);
+    // 127.0.0.1 darf bei NT-Auth nicht verwendet werden, sonst kommt "SQL Server Network Interfaces: Die zu Ã¼berprÃ¼fende Nachricht ist nicht in Folge"
+    sqlConnStr := sqlConnStr + 'Data Source=' + StringReplace(Server, '127.0.0.1', 'localhost', [rfReplaceAll]) + ';';
+
+    // Neue Parameter (RH 23.11.2026)
+    if not(AnmeldungAlsBenutzer) then
+      sqlConnStr := sqlConnStr + 'Encrypt=True;' // NTAuth
+    else
+      sqlConnStr := sqlConnStr + 'Encrypt=False;'; // User Auth
+    sqlConnStr := sqlConnStr + 'Connection Lifetime=60;';
+    sqlConnStr := sqlConnStr + 'ConnectRetryCount=2;';
+    sqlConnStr := sqlConnStr + 'ConnectRetryInterval=2;';
+
+    sqlConnStr := Copy(sqlConnStr, 1, Length(sqlConnStr)-1);
 
     CreateIndiv(sqlConnStr, AConnectionTimeout);
   end;
 
 begin
   try
-    HS_SA_DB_OLD := false; // "cora-*" Auth für die Zeit nach dem Anlegen
+    HS_SA_DB_OLD := false; // "cora-*" Auth fÃ¼r die Zeit nach dem Anlegen
     _Versuchen;
   except
     on E: EAbort do
@@ -765,14 +776,14 @@ begin
   begin
 
 {$IF CompilerVersion >= 20.0}
-    // Das gehört eigentlich nicht in diese Funktion, aber es ist wichtig, dass das überall gemacht wird
-    // da sonst alles im Eimer ist. (TAdoTable im Lookup zeigt Fehler "Der aktuelle Provider unterstützt nicht die erforderliche Schnittstelle für die Indexfunktion")
+    // Das gehÃ¶rt eigentlich nicht in diese Funktion, aber es ist wichtig, dass das Ã¼berall gemacht wird
+    // da sonst alles im Eimer ist. (TAdoTable im Lookup zeigt Fehler "Der aktuelle Provider unterstÃ¼tzt nicht die erforderliche Schnittstelle fÃ¼r die Indexfunktion")
     // (Ticket 54113/11)
     // => Eigentlich OrderByDisplay nur einen Effekt haben, wenn das LookupDataset ein TwwTable ist. Fehler berichtet am 8.6.2023.
     // => Fixed in Woll2Woll InfoPower 4K Alexandria (22.1.0.7, 2023-06-13)
-    // DM 21.06.2023: Doch wieder eingebaut, denn es gibt auch mit wwSetIndexName Probleme, nämlich wenn man im Auftrag die Tour ändern will
+    // DM 21.06.2023: Doch wieder eingebaut, denn es gibt auch mit wwSetIndexName Probleme, nÃ¤mlich wenn man im Auftrag die Tour Ã¤ndern will
     // (Ticket 54113/49)
-    // DM 08.08.2023: Und es geht grad so weiter...! Logbuch Name ändern, auch Absturz (Ticket 54683/1)
+    // DM 08.08.2023: Und es geht grad so weiter...! Logbuch Name Ã¤ndern, auch Absturz (Ticket 54683/1)
     if (aForm.Components[iCounter] is TwwDBCustomLookupCombo) then
     begin
       TwwDBCustomLookupCombo(aForm.Components[iCounter]).OrderByDisplay
@@ -979,8 +990,8 @@ begin
 {$ENDIF}
   mConnection.Connected := true;
 
-  // Wir prüfen nicht, ob nicht schon eine Transaktion besteht, aus folgendem Grund:
-  // 1. Sollte eine vorherige Transaktion nicht mittels Rollback im Fehlerfall beendet worden sein, dann wäre das erneute Öffnen einer Transaktion fatal, da vorherige inkonsistente Änderungen beim nächsten Commit gespeichert werden würden.
+  // Wir prÃ¼fen nicht, ob nicht schon eine Transaktion besteht, aus folgendem Grund:
+  // 1. Sollte eine vorherige Transaktion nicht mittels Rollback im Fehlerfall beendet worden sein, dann wÃ¤re das erneute Ã–ffnen einer Transaktion fatal, da vorherige inkonsistente Ã„nderungen beim nÃ¤chsten Commit gespeichert werden wÃ¼rden.
   // 2. Im Falle von verschachtelten Transaktionen durch unbedachte Verwendungen von Delphi Prozeduren, die selbst Transaktionen verwenden, soll die Delphi Prozedur beim Commit nicht die Daten der aufrufenden (unabgeschlossenen) Prozedur speichern.
   // -- DM 04.04.2016
 
@@ -1051,7 +1062,7 @@ begin
   try
     // aCon.Execute(sQuery);
 
-    // Wir machen das über einen TADOCommand, weil wir da den ParamCheck haben
+    // Wir machen das Ã¼ber einen TADOCommand, weil wir da den ParamCheck haben
     command := TAdoCommand.Create(nil);
     try
       command.Connection := aCon;
@@ -1083,7 +1094,7 @@ begin
             end
             else
             begin
-              raise Exception.CreateFmt(StrFehlerSBeimAusfü,
+              raise Exception.CreateFmt(StrFehlerSBeimAusfÃ¼,
                 [E.Message, sQuery]);
             end;
           end;
@@ -1108,7 +1119,7 @@ begin
       // Ticket 29729, Punkt 1
       if aCon.InTransaction then
         aCon.RollbackTrans;
-      raise Exception.CreateFmt(StrFehlerSBeimAusfü, [E.Message, sQuery]);
+      raise Exception.CreateFmt(StrFehlerSBeimAusfÃ¼, [E.Message, sQuery]);
     end;
   end;
 end;
@@ -1166,13 +1177,13 @@ begin
       end;
       if mConnection.InTransaction then
         mConnection.RollbackTrans;
-      raise Exception.CreateFmt(StrFehlerSBeimAusfü, [E.Message, sql]);
+      raise Exception.CreateFmt(StrFehlerSBeimAusfÃ¼, [E.Message, sql]);
     end;
   end;
 
-  // Hier passiert ein EXTREM seltsames Phänomen!!!
+  // Hier passiert ein EXTREM seltsames PhÃ¤nomen!!!
   // Bedingungen:
-  // - Es wird SQL-Provider MSOLEDBSQL (Generation 3) oder SQLNCLI11 (Generation 2) ausgeführt
+  // - Es wird SQL-Provider MSOLEDBSQL (Generation 3) oder SQLNCLI11 (Generation 2) ausgefÃ¼hrt
   // - FMTOnly ist "off" (default bei Gen2 und Gen3).
   // Bei FMTOnly=On funktionieren andere Dinge nicht, z.B. sind die Result-Sets alle leer?!
   // - Es wird ein Alter Table Statement verwendet
@@ -1180,13 +1191,13 @@ begin
   // hclDBMandant.Datenbank.ExecSQL('alter table [dbo].[DAUERAUFTRAG] add VORLAUFZEIT int;');
   // hclDBMandant.Datenbank.Rollback;
   // - Es wird eine Transaktion verwendet (nicht ganz sicher, ob das Pflicht ist)
-  // - CommandTimeout wird nach Execute nochmal geändert
-  // => Dann ruft er aus irgendeinem Grund Metadaten ab, und führt innerlich AlterTable erneut aus?
-  // - Diese Änderung an CommandTimeout MUSS INNERHALB DES SELBEN FUNKTIONSAUFRUFS SEIN
+  // - CommandTimeout wird nach Execute nochmal geÃ¤ndert
+  // => Dann ruft er aus irgendeinem Grund Metadaten ab, und fÃ¼hrt innerlich AlterTable erneut aus?
+  // - Diese Ã„nderung an CommandTimeout MUSS INNERHALB DES SELBEN FUNKTIONSAUFRUFS SEIN
   // Wenn die Funktion unmittelbar danach erneut aufgerufen wird (und selbst wenn Commandtimeout
   // der erste Befehl ist, dann macht dieses CommandTimeout keine Probleme?!?!?!
   // UND Execute muss ebenfalls in dieser Funktion drin sein!
-  // Wenn das alles erfüllt ist, dann kommt die Meldung, dass die Spalte bereits vorhanden ist,
+  // Wenn das alles erfÃ¼llt ist, dann kommt die Meldung, dass die Spalte bereits vorhanden ist,
   // obwohl sie das nicht ist!
   // siehe https://stackoverflow.com/questions/63597112/setting-commandtimeout-after-execution-causes-error-column-appears-multiple-tim?noredirect=1#comment112462368_63597112
   // mCommand.CommandTimeout := tmp;
@@ -1280,14 +1291,14 @@ begin
   if not controlsEnabled then
   begin
     Result.DisableControls;
-    // Macht Iterationen viel schneller, *auch wenn keine GUI dran hängt*!
+    // Macht Iterationen viel schneller, *auch wenn keine GUI dran hÃ¤ngt*!
   end;
-  // Kommentar von RH (ursprünglich in hcl_LohnmostKumulierung.pas)
+  // Kommentar von RH (ursprÃ¼nglich in hcl_LohnmostKumulierung.pas)
   // "SCh.... Delphi: Das "q.first" muss bleiben, da sonst SPORADISCH der Cursor auf BOF steht und nicht auf dem 1. Datensatz!
-  // Falls dies der Fall ist, knallts es unten, da die Instanz "q" keinen sauberen Cursor zurückliefert!"
-  // Zur Sicherheit bauen wir daher .First für alle GetTable() Aufrufe ein.
+  // Falls dies der Fall ist, knallts es unten, da die Instanz "q" keinen sauberen Cursor zurÃ¼ckliefert!"
+  // Zur Sicherheit bauen wir daher .First fÃ¼r alle GetTable() Aufrufe ein.
   if Result.active then
-    // DM 07.06.2021 : If-Condition hinzugefügt, weil man beim GoBD Export beispielsweise "GetTable" mit sql='' aufruft, um ein leeres Dataset zu bekommen
+    // DM 07.06.2021 : If-Condition hinzugefÃ¼gt, weil man beim GoBD Export beispielsweise "GetTable" mit sql='' aufruft, um ein leeres Dataset zu bekommen
     Result.First;
 end;
 
@@ -1299,7 +1310,7 @@ begin
   try
     ExecSql(query); // mConnection.Execute(query);
 
-    // Hinweis: @@IDENTITY geht nur lokal, nicht über linked Servers
+    // Hinweis: @@IDENTITY geht nur lokal, nicht Ã¼ber linked Servers
     // q1 := GetTable('select @@IDENTITY as INSERT_ID;');
     q1 := GetTable('select SCOPE_IDENTITY() as INSERT_ID;');
     try
@@ -1435,11 +1446,38 @@ end;
 function ThlDatenbank.GetConnectionID: TGuid;
 var
   s: string;
-
 begin
-  s := GetScalar('select connection_id from sys.dm_exec_connections ec ' +
-    'left join sys.dm_exec_sessions se on ec.session_id = se.session_id ' +
-    'where se.session_id = @@SPID').AsWideString;
+  // Diese Variante ist sehr langsam!
+  (*
+  s := GetScalar(
+    'select connection_id ' +
+    'from sys.dm_exec_connections ' +
+    'where session_id = @@SPID'
+  ).AsWideString;
+  *)
+
+  // Diese Variante ist schneller
+  ExecSQL(
+    'DECLARE @ID UNIQUEIDENTIFIER; ' +
+
+    'IF SESSION_CONTEXT(N''ConnectionID'') IS NULL ' +
+    'BEGIN ' +
+
+    '  SELECT @ID = connection_id ' +
+    '  FROM sys.dm_exec_connections ' +
+    '  WHERE session_id = @@SPID; ' +
+
+    '  EXEC sys.sp_set_session_context ' +
+    '    @key = N''ConnectionID'', ' +
+    '    @value = @ID; ' +
+
+    'END'
+  );
+
+
+  s := GetScalar(
+    'SELECT SESSION_CONTEXT(N''ConnectionID'');'
+  ).AsWideString;
 
   Result := StringToGUID(s);
 end;
@@ -1500,7 +1538,7 @@ begin
           Result := false;
           if WithTransaction then
           begin
-            Commit; // Wir führen den Commit früher aus, damit die Transaktion nicht unnötig lange läuft während der User die Fehlermeldung liest
+            Commit; // Wir fÃ¼hren den Commit frÃ¼her aus, damit die Transaktion nicht unnÃ¶tig lange lÃ¤uft wÃ¤hrend der User die Fehlermeldung liest
             WithTransaction := false; // nicht nochmal comitten
           end;
           if mode = lmFehlerAnzeigenUndWeitermachen then
@@ -1566,7 +1604,7 @@ begin
           slFehler.Add(E.ClassName + ': ' + E.Message);
         if mode = lmExceptionWerfen then
         begin
-          raise Exception.CreateFmt(StrFehlerSBeimAusfüTransaktion,
+          raise Exception.CreateFmt(StrFehlerSBeimAusfÃ¼Transaktion,
             [E.Message]);
         end;
       end;
@@ -1587,7 +1625,7 @@ class procedure ThlDatenbank.ttRefresh(aTable: TDataset);
 var
   bakSort: string;
 begin
-  // TODO: Es wäre gut, wenn hier auch ein Code gemacht wird, der die Scrollposition (IndexField + Locate) behalten wird
+  // TODO: Es wÃ¤re gut, wenn hier auch ein Code gemacht wird, der die Scrollposition (IndexField + Locate) behalten wird
 
   if not aTable.active then exit;
 
@@ -1706,7 +1744,10 @@ begin
     mScalarTable.Connection := mConnection;
 
     mConnection.CommandTimeout := ThlDatenbank.DefaultCommandTimeout;
-    mConnection.ConnectionTimeout := AConnectionTimeout;
+    if AConnectionTimeout <> 0 then  // wenn nicht gesetzt, dann 15
+      mConnection.ConnectionTimeout := AConnectionTimeout
+    else
+      mConnection.ConnectionTimeout := 15;
 
     mConnection.AfterConnect := ConnAfterConnect;
     mConnection.BeforeDisconnect := ConnBeforeDisconnect;
@@ -1827,15 +1868,15 @@ begin
     Result := ';' + StringReplace(Result, ';' + attr + '=' + tmp, '',
       [rfIgnoreCase]);
     Result := Copy(Result, 2, Length(Result) - 1);
-    // ';' wieder entf. (war nur für das Ersetzen wichtig)
+    // ';' wieder entf. (war nur fÃ¼r das Ersetzen wichtig)
   until len_tmp = Length(Result);
   // abbrechen wenn nix mehr ersetzt (oder nix gefunden)
-  // 2. Nun attr. mit neuem Value wieder hinzufügen (Provider muss an den Anfang)
+  // 2. Nun attr. mit neuem Value wieder hinzufÃ¼gen (Provider muss an den Anfang)
   if SameText(attr, 'Provider') then
     Result := attr + '=' + val + ';' + Result
   else
     Result := Result + ';' + attr + '=' + val;
-  // 3. ';;' sorgen eventuell dafür dass irgendwann ';;;' rauskommt. Normalisieren auf ';'
+  // 3. ';;' sorgen eventuell dafÃ¼r dass irgendwann ';;;' rauskommt. Normalisieren auf ';'
   repeat
     len_tmp := Length(Result);
     Result := StringReplace(Result, ';;', ';', [rfReplaceAll]);
@@ -1844,7 +1885,7 @@ end;
 
 initialization
 
-// Wird verwendet für ADO DB
+// Wird verwendet fÃ¼r ADO DB
 CoInitialize(nil); // steht in uses:ActiveX
 
 finalization

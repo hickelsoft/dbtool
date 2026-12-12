@@ -1,4 +1,4 @@
-unit Info;
+ï»¿unit Info;
 
 {$INCLUDE 'Globals.inc'}
 
@@ -43,15 +43,15 @@ resourcestring
   SHsInfoBundled = 'Bestandteil von HS-Info 2.0';
   SHsLicense1 = 'Alle Rechte vorbehalten.';
   SHsLicense2 =
-    'ACHTUNG: Dieses Programm ist durch Urhebergesetze und vertragliche Bindungen geschützt. Unbefugte Vervielfältigung oder unbefugter Vertrieb dieses Programms oder eines Teils davon sind strafbar.';
+    'ACHTUNG: Dieses Programm ist durch Urhebergesetze und vertragliche Bindungen geschÃ¼tzt. Unbefugte VervielfÃ¤ltigung oder unbefugter Vertrieb dieses Programms oder eines Teils davon sind strafbar.';
   SHsLicense3 =
     'Dies wird sowohl straf- als auch zivilrechtlich verfolgt und kann schwere Strafen und Schadensersatzforderungen zur Folge haben.';
   SPublicLicense1 = 'Lizenziert unter der Apache 2.0 Lizenz.' + #13#10 +
-    'Weitergabe ausdrücklich erwünscht!';
+    'Weitergabe ausdrÃ¼cklich erwÃ¼nscht!';
   SPublicLicense2 =
-    'Der Hersteller dieser Software haftet unter keinen Umständen für Schäden, die durch die Verwendung dieser Software entstehen!';
+    'Der Hersteller dieser Software haftet unter keinen UmstÃ¤nden fÃ¼r SchÃ¤den, die durch die Verwendung dieser Software entstehen!';
   SPublicLicense3 =
-    'Der Quelltext sowie eine kostenlose Download-Möglichkeit finden Sie unter www.github.com/hickelsoft/dbtool';
+    'Der Quelltext sowie eine kostenlose Download-MÃ¶glichkeit finden Sie unter www.github.com/hickelsoft/dbtool';
 begin
   dateidatum := GetOwnBuildTimestamp;
 
@@ -68,8 +68,8 @@ begin
     Label5.Caption := S64Bits + ' / ' + SCORABundled;
 {$ENDIF}
     // Zwar ist DBTool kostenlos und OpenSource, jedoch sollten beim Bundle mit CORAplus
-    // die Weitergabe unterbunden werden, da man das dann so interpretieren könnte, dass man
-    // das ganze CORAplus weitergeben darf. Daher folgender Text um Missverständnisse zu vermeiden:
+    // die Weitergabe unterbunden werden, da man das dann so interpretieren kÃ¶nnte, dass man
+    // das ganze CORAplus weitergeben darf. Daher folgender Text um MissverstÃ¤ndnisse zu vermeiden:
     Label4.Caption := SHsLicense1;
     Label2.Caption := SHsLicense2;
     Label6.Caption := SHsLicense3;
@@ -82,8 +82,8 @@ begin
     Label5.Caption := S64Bits + ' / ' + SHsInfoBundled;
 {$ENDIF}
     // Zwar ist DBTool kostenlos und OpenSource, jedoch sollten beim Bundle mit HS-Info 2.0
-    // die Weitergabe unterbunden werden, da man das dann so interpretieren könnte, dass man
-    // das ganze HS-Info 2.0 weitergeben darf. Daher folgender Text um Missverständnisse zu vermeiden:
+    // die Weitergabe unterbunden werden, da man das dann so interpretieren kÃ¶nnte, dass man
+    // das ganze HS-Info 2.0 weitergeben darf. Daher folgender Text um MissverstÃ¤ndnisse zu vermeiden:
     Label4.Caption := SHsLicense1;
     Label2.Caption := SHsLicense2;
     Label6.Caption := SHsLicense3;

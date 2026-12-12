@@ -1,4 +1,4 @@
-unit Drucker;
+ï»¿unit Drucker;
 
 interface
 
@@ -12,10 +12,6 @@ type
   TAfterPrinterDataInit = procedure(Sender: TObject) of Object;
   TEnableDisableEvent = procedure(Sender: TObject; Value: boolean) of Object;
   TKopienModus = (kmDefault, km112233, km123123, kmPfKopie);
-
-{$IF CompilerVersion > 20.0} // Version geraten
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
-{$IFEND}
 
   TPrinterData = class(TComponent)
   private
@@ -45,7 +41,6 @@ type
     FOnEnableDisable: TEnableDisableEvent;
     procedure SetActiveCheckbox(const Value: TCheckBox);
     function GetAnzahl: Integer;
-    procedure EnforceAnyDefaultPrinter;
   protected
     // FDevMode: PDeviceMode;
     // hMode: THandle;
@@ -84,11 +79,11 @@ type
     property Kopiendrucker: boolean read FKopiendrucker write FKopiendrucker;
 
     property Schachtnr: Integer read GetSchachtNr write mSchachtNr;
-    // TODO: Setter, der das VCL ItemIndex ändert
+    // TODO: Setter, der das VCL ItemIndex Ã¤ndert
     property SchachtIndex: Integer read GetSchachtIndex write mSchachtIndex;
-    // TODO: Setter, der das VCL ItemIndex ändert
+    // TODO: Setter, der das VCL ItemIndex Ã¤ndert
     property DuplexIndex: Integer read GetDuplexIndex write mDuplexIndex;
-    // TODO: Setter, der das VCL ItemIndex ändert
+    // TODO: Setter, der das VCL ItemIndex Ã¤ndert
     property Anzahl: Integer read GetAnzahl;
 
     function GetDruckerListe: TComboBox;
@@ -120,7 +115,7 @@ type
     property ActiveCheckbox: TCheckBox read FActiveCheckbox
       write SetActiveCheckbox;
 
-    // TODO: wir sollten das auch mit TCheckBox verknüpfen
+    // TODO: wir sollten das auch mit TCheckBox verknÃ¼pfen
     property DruckenKopf: boolean read FDruckenKopf write FDruckenKopf;
     property DruckenAdressueberschrift: boolean read FDruckenAdressueberschrift
       write FDruckenAdressueberschrift;
@@ -136,11 +131,11 @@ type
 
 procedure Register;
 
-procedure SetPrinterDataKopien(PDNew: TPrinterData);
-procedure SetPrinterData(PDNew: TPrinterData);
-
 resourcestring
   StrBildschirm = 'Bildschirm';
+
+procedure HS_EnforceAnyDefaultPrinter;
+function HS_GetDefaultPrinterName: string;
 
 implementation
 
@@ -154,45 +149,7 @@ resourcestring
 
 procedure Register;
 begin
-  RegisterComponents('HS', [TPrinterData]);
-end;
-
-// TODO: Das kam auch TCrwReport. Diese Default-Setzerei müssen wir dann in den DFM-Formularen irgendwie noch manuell machen
-procedure SetPrinterDataKopien(PDNew: TPrinterData);
-begin
-  with PDNew do
-  begin
-    Kopiendrucker := True;
-    Bildschirm := False;
-    if PrinterIndex <> StandardIndex then
-      PrinterIndex := StandardIndex;
-    if assigned(ActiveCheckbox) then
-      ActiveCheckbox.Checked := False;
-    if assigned(DruckerListe) then
-      DruckerListe.enabled := True;
-    if assigned(ZufuhrListe) then
-      ZufuhrListe.enabled := True;
-    if assigned(DuplexListe) then
-      DuplexListe.enabled := True;
-    if assigned(SpinKopien) then
-      SpinKopien.MinValue := 0;
-    if assigned(SpinKopien) then
-      SpinKopien.Value := 0;
-  end;
-end;
-
-// TODO: Das kam auch TCrwReport. Diese Default-Setzerei müssen wir dann in den DFM-Formularen irgendwie noch manuell machen
-procedure SetPrinterData(PDNew: TPrinterData);
-begin
-  with PDNew do
-  begin
-    Kopiendrucker := False;
-    Bildschirm := True;
-    if PrinterIndex <> StandardIndex then
-      PrinterIndex := StandardIndex;
-    if assigned(ActiveCheckbox) then
-      ActiveCheckbox.Checked := True;
-  end;
+  RegisterComponents('HickelSOFT', [TPrinterData]);
 end;
 
 {$REGION 'TPrinterData'}
@@ -203,7 +160,6 @@ begin
   Active := True;
   if not(csDesigning in Componentstate) then
   begin
-    // Änderung 17.05. Reinhard + Leif: Standardwerte setzen
     if not FBildschirm then
     begin
       FStandardIndex := Printer.PrinterIndex;
@@ -211,16 +167,15 @@ begin
         PrinterIndex := Printer.PrinterIndex;
       FBinNumber.Clear;
     end;
-    // Änderung ende
 
     if assigned(AfterPrinterDataInit) then
       AfterPrinterDataInit(self as TObject);
   end;
 end;
 
-threadvar _CachedPrinterList: TStrings;
-_PrinterListAlter:
-Int64;
+threadvar
+  _CachedPrinterList: TStrings;
+  _PrinterListAlter: Int64;
 
 class function TPrinterData.CachedPrinterList: TStrings;
 begin
@@ -230,7 +185,7 @@ begin
 
   if DateTimeToUnix(Now) - _PrinterListAlter > 10 then
   begin
-    // Älter als 10 Sekunden = neu ziehen (Ticket 54093, Ticket 54270)
+    // Ã„lter als 10 Sekunden = neu ziehen (Ticket 54093, Ticket 54270)
     _CachedPrinterList := nil;
     _PrinterListAlter := DateTimeToUnix(Now);
   end;
@@ -242,9 +197,9 @@ end;
 
 constructor TPrinterData.Create(aOwner: TComponent);
 begin
-  EnforceAnyDefaultPrinter;
-
   inherited Create(aOwner);
+
+  HS_EnforceAnyDefaultPrinter;
 
   LinkedTo := TList.Create;
   // hMode := 0;
@@ -803,7 +758,7 @@ begin
     {$ENDIF}
 
     FPrinter.SetPrinter( pcName, pcDriver, pcPort, hModeNeu ); // Muss bleiben, weil sonst das TPrinter-Objekt nicht den richtigen DevMode besitzt!
-    hModeNeu := 0; // Ist ab sofort im Verantwortungsbereich von TPrinter und wird mit dessen Zerstörung freigegeben!
+    hModeNeu := 0; // Ist ab sofort im Verantwortungsbereich von TPrinter und wird mit dessen ZerstÃ¶rung freigegeben!
 
   *)
 
@@ -811,7 +766,7 @@ begin
   // Das ist der neue Code:
 
   (*
-    // Ist das richtig? Denn hMode gehört doch zu FPrinter?!
+    // Ist das richtig? Denn hMode gehÃ¶rt doch zu FPrinter?!
     if hMode <> 0 then
     begin
     GlobalUnlock(hMode);
@@ -823,17 +778,17 @@ begin
     FPrinter.GetPrinter( pcName, pcDriver, pcPort, hMode );
 
     // Delphi macht das aus irgendeinem Grund in SetPrinterIndex, aber das ist doch quatsch,
-    // weil SetPrinter macht doch bereits GlobalFree, also wäre es ein Double-Free!
-    // (Bugreport bei Embarcadero eröffnen?)
+    // weil SetPrinter macht doch bereits GlobalFree, also wÃ¤re es ein Double-Free!
+    // (Bugreport bei Embarcadero erÃ¶ffnen?)
     GlobalUnlock(hMode);
     GlobalFree(hMode);
     hMode := 0;
 
     // SetPrinter wird unter anderem einen neuen DevMode erzeugen, wenn wir einen DevMode von 0 liefern.
-    // (Wenn wir einen eigenen DevMode liefern würden, würde er seinen eigenen freigeben und unseren nehmen)
+    // (Wenn wir einen eigenen DevMode liefern wÃ¼rden, wÃ¼rde er seinen eigenen freigeben und unseren nehmen)
     FPrinter.SetPrinter( pcName, pcDriver, pcPort, hMode );
 
-    // Nun über GetPrinter den dort erzeugten DevMode holen, damit wir ihn weiter unten verwenden können
+    // Nun Ã¼ber GetPrinter den dort erzeugten DevMode holen, damit wir ihn weiter unten verwenden kÃ¶nnen
     FPrinter.GetPrinter( pcName, pcDriver, pcPort, hMode );
     FDevMode := GlobalLock(hMode);
   *)
@@ -960,8 +915,8 @@ begin
           end;
           on E: Exception do
           begin
-            // TODO: Ticket 33167 - wenn der Drucker im Netzwerk nicht verfügbar (gesperrt oder nicht mehr freigegeben ist), dann verursacht das Weitermachen einen kaputten Stack
-            // Unbedingt Meldung EPrinter-Exception "Operation auf ausgewähltem Drucker nicht verfügbar." beachten
+            // TODO: Ticket 33167 - wenn der Drucker im Netzwerk nicht verfÃ¼gbar (gesperrt oder nicht mehr freigegeben ist), dann verursacht das Weitermachen einen kaputten Stack
+            // Unbedingt Meldung EPrinter-Exception "Operation auf ausgewÃ¤hltem Drucker nicht verfÃ¼gbar." beachten
             FAnzahlKopien.Value := 1;
           end;
         end;
@@ -1016,116 +971,84 @@ begin
   end;
 end;
 
-procedure TPrinterData.EnforceAnyDefaultPrinter;
-// Das ist erforderlich, um SNoDefaultPrinter zu verhindern
-// Reproduzieren durch ändern von Wert "Device" in einen ungültigen Wert bei
-// HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows
+{$ENDREGION}
 
-  procedure GetPrinterList(List: TStrings);
+procedure HS_EnforceAnyDefaultPrinter;
+
+  function IsCRW11StandardPrinterSet: Boolean;
   var
-    Buffer, PrinterInfo: pChar;
-    Flags, Count, NumInfo: DWORD;
-    i: Integer;
-    Level: Byte;
+    Reg: TRegistry;
+    DeviceStr: string;
   begin
-    List.Clear;
-    if Win32Platform = VER_PLATFORM_WIN32_NT then
-    begin
-      Flags := PRINTER_ENUM_CONNECTIONS or PRINTER_ENUM_LOCAL;
-      Level := 4;
-    end
-    else
-    begin
-      Flags := PRINTER_ENUM_LOCAL;
-      Level := 5;
-    end;
-    Count := 0;
-    EnumPrinters(Flags, nil, Level, nil, 0, Count, NumInfo);
-    if Count > 0 then
-    begin
-      GetMem(Buffer, Count);
-      try
-        if not EnumPrinters(Flags, nil, Level, PByte(Buffer), Count, Count,
-          NumInfo) then
-          exit;
-        PrinterInfo := Buffer;
-        for i := 0 to NumInfo - 1 do
+    Result := False;
+    Reg := TRegistry.Create(KEY_READ);
+    try
+      Reg.RootKey := HKEY_CURRENT_USER;
+      if Reg.OpenKeyReadOnly('\Software\Microsoft\Windows NT\CurrentVersion\Windows') then
+      begin
+        if Reg.ValueExists('Device') then
         begin
-          if Level = 4 then
-          begin
-            List.Add(PPrinterInfo4(PrinterInfo)^.pPrinterName);
-            Inc(PrinterInfo, SizeOf(TPrinterInfo4));
-          end
-          else
-          begin
-            List.Add(PPrinterInfo5(PrinterInfo)^.pPrinterName);
-            Inc(PrinterInfo, SizeOf(TPrinterInfo5));
-          end;
+          DeviceStr := Reg.ReadString('Device');
+          // Format ist: Druckername,winspool,Port
+          Result := Trim(DeviceStr) <> '';
         end;
-      finally
-        FreeMem(Buffer, Count);
       end;
-    end;
-  end;
-
-  function SetDefaultPrinter(aPrinterName: string): boolean;
-  const
-    WM_SETTINGCHANGE = $001A;
-  type
-    TSetDefaultPrinter = function(prnName: LPCTSTR): BOOL; stdcall;
-  var
-    WS: HINST;
-    SetDefaultPrinter: TSetDefaultPrinter;
-  begin
-    WS := GetModuleHandle(pChar(winspl));
-{$IFDEF Unicode}
-    SetDefaultPrinter := GetProcAddress(WS, 'SetDefaultPrinterW');
-{$ELSE}
-    SetDefaultPrinter := GetProcAddress(WS, 'SetDefaultPrinterA');
-{$ENDIF}
-    if assigned(SetDefaultPrinter) then
-    begin
-      result := SetDefaultPrinter(pChar(aPrinterName));
-      if result then
-        SendNotifyMessage(HWND_BROADCAST, WM_SETTINGCHANGE, 0, 0);
-    end
-    else
-    begin
-      result := False;
+    finally
+      FreeAndNil(Reg);
     end;
   end;
 
 var
-  sl: TStringlist;
+  slPrinters: TStrings;
+const
+  PreferredDefault = 'Microsoft Print to PDF';
 begin
-  try
-    if Printer.PrinterIndex <> -1 then
-      Printer.PrinterIndex := -1;
-  except
-    on E: EAbort do
-    begin
-      Abort;
-    end;
-    on E: EPrinter do
-    begin
-      sl := TStringlist.Create;
-      try
-        GetPrinterList(sl);
-        if sl.Count > 0 then
-          SetDefaultPrinter(sl.Strings[0])
-        else
-          SetDefaultPrinter('');
-      finally
-        FreeAndNil(sl);
-      end;
-    end;
-    on E: Exception do
-    begin
-      raise;
+  // Diese Funktion ist erforderlich, um den Fehler "SNoDefaultPrinter" zu verhindern.
+  // Reproduzieren durch Ã¤ndern von Wert "Device" in einen ungÃ¼ltigen Wert bei
+  // HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows
+
+  // PrÃ¼fen: Ist ein Standard-Drucker gesetzt?
+  if not IsCRW11StandardPrinterSet or (HS_GetDefaultPrinterName = '') then
+  begin
+    // Falls nicht, irgendeinen Drucker setzen, aber am besten den Print to PDF
+    slPrinters := TStringList.Create;
+    try
+      slPrinters.Text := Printer.Printers.Text;
+
+      if slPrinters.Count = 0 then exit;
+
+      if slPrinters.Contains(PreferredDefault) then
+        SetDefaultPrinter(PChar(PreferredDefault))
+      else
+        SetDefaultPrinter(PChar(slPrinters.Strings[0]));
+    finally
+      FreeAndNil(slPrinters);
     end;
   end;
 end;
 
-{$ENDREGION}
+function HS_GetDefaultPrinterName: string;
+var
+  Buffer: PChar;
+  BufSize: DWORD;
+begin
+  Result := '';
+
+  // BenÃ¶tigte GrÃ¶ÃŸe ermitteln
+  BufSize := 0;
+  GetDefaultPrinter(nil, @BufSize);
+
+  if BufSize = 0 then
+    Exit;
+
+  // Speicher fÃ¼r den Druckernamen reservieren
+  Buffer := AllocMem(BufSize * SizeOf(Char));
+  try
+    if GetDefaultPrinter(Buffer, @BufSize) then
+      Result := Buffer;
+  finally
+    FreeMem(Buffer);
+  end;
+end;
 
 end.

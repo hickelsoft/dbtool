@@ -1,4 +1,4 @@
-unit hl_Printer_Neu;
+Ôªøunit hl_Printer_Neu;
 
 // Hinweis: Diese Unit wird derzeit nur von CORA_Druck.exe (C#) verwendet.
 // Im Gegensatz zu HickelComponents\Drucker.pas ist diese Unit keine VCL-Unit,
@@ -104,7 +104,7 @@ resourcestring
   StrDuplexVertikal = 'Vertikal';
   StrCORAplus = 'CORAplus';
   StrDuplexModusSNich = 'Duplex-Modus %s nicht gefunden';
-  StrPapiergrˆﬂeSNicht = 'Papiergrˆﬂe %s nicht gefunden';
+  StrPapiergr√∂√üeSNicht = 'Papiergr√∂√üe %s nicht gefunden';
   StrDruckerSNichtG = 'Drucker "%s" nicht gefunden';
   StrPapierquelleSNich = 'Papierquelle %s nicht gefunden';
 
@@ -297,7 +297,7 @@ begin
     Exit;
   end;
 
-  // Puffer passend zur tats‰chlichen Anzahl anlegen.
+  // Puffer passend zur tats√§chlichen Anzahl anlegen.
   SetLength(BinNames, BinCount);
 
   // Namen der Papierquellen abfragen.
@@ -328,7 +328,7 @@ end;
 
 function ThlPrinterNeu.GetSchachtVerfuegbar: boolean;
 begin
-  // Achtung: "-1" heiﬂt wirklich "undefiniert" und nicht "Standard", da es sich um einen Windows-Index handelt
+  // Achtung: "-1" hei√üt wirklich "undefiniert" und nicht "Standard", da es sich um einen Windows-Index handelt
   result := Win_GetDefaultSource <> -1;
 end;
 
@@ -388,7 +388,7 @@ begin
 
   pDevMode := nil;
 
-  // Erst Anzahl der vorhandenen Papierzuf¸hrungen ermitteln.
+  // Erst Anzahl der vorhandenen Papierzuf√ºhrungen ermitteln.
   BinCount := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -403,10 +403,10 @@ begin
     Exit;
   end;
 
-  // Puffer passend zur tats‰chlichen Anzahl anlegen.
+  // Puffer passend zur tats√§chlichen Anzahl anlegen.
   SetLength(Buffer, BinCount);
 
-  // Papierzuf¸hrungsnummern abfragen.
+  // Papierzuf√ºhrungsnummern abfragen.
   Res := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -439,7 +439,7 @@ begin
 
   pDevMode := nil;
 
-  // Erst herausfinden, wie viele Papiergrˆﬂen vorhanden sind.
+  // Erst herausfinden, wie viele Papiergr√∂√üen vorhanden sind.
   PaperCount := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -454,10 +454,10 @@ begin
     Exit;
   end;
 
-  // Puffer passend zur tats‰chlichen Anzahl anlegen.
+  // Puffer passend zur tats√§chlichen Anzahl anlegen.
   SetLength(PaperNames, PaperCount);
 
-  // Namen der Papiergrˆﬂen abfragen.
+  // Namen der Papiergr√∂√üen abfragen.
   Res := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -494,7 +494,7 @@ begin
 
   pDevMode := nil;
 
-  // Erst Anzahl der unterst¸tzten Papierformate ermitteln.
+  // Erst Anzahl der unterst√ºtzten Papierformate ermitteln.
   PaperCount := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -509,7 +509,7 @@ begin
     Exit;
   end;
 
-  // Puffer passend zur tats‰chlichen Anzahl anlegen.
+  // Puffer passend zur tats√§chlichen Anzahl anlegen.
   SetLength(Buffer, PaperCount);
 
   // Papierformatnummern abfragen.
@@ -529,13 +529,13 @@ end;
 
 function ThlPrinterNeu.GetPaperSizeVerfuegbar: boolean;
 begin
-  // Achtung: "-1" heiﬂt wirklich "undefiniert" und nicht "Standard", da es sich um einen Windows-Index handelt
+  // Achtung: "-1" hei√üt wirklich "undefiniert" und nicht "Standard", da es sich um einen Windows-Index handelt
   result := Win_GetPapersize <> -1;
 end;
 
 function ThlPrinterNeu.GetDuplexEnabled: boolean;
 begin
-  // Achtung: "-1" heiﬂt wirklich "undefiniert" und nicht "Standard", da es sich um einen Windows-Index handelt
+  // Achtung: "-1" hei√üt wirklich "undefiniert" und nicht "Standard", da es sich um einen Windows-Index handelt
   result := Win_GetDuplex <> -1;
 end;
 
@@ -567,7 +567,7 @@ begin
   InitPrinterParams;
   pDevMode := nil;
 
-  // Anzahl der unterst¸tzten Papierformate ermitteln.
+  // Anzahl der unterst√ºtzten Papierformate ermitteln.
   PaperCount := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -582,10 +582,10 @@ begin
     Exit;
   end;
 
-  // Puffer passend zur tats‰chlichen Anzahl anlegen.
+  // Puffer passend zur tats√§chlichen Anzahl anlegen.
   SetLength(Papers, PaperCount);
 
-  // Papiergrˆﬂen abfragen.
+  // Papiergr√∂√üen abfragen.
   Res := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -610,7 +610,7 @@ begin
   InitPrinterParams;
   pDevMode := nil;
 
-  // Anzahl der unterst¸tzten Papierformate ermitteln.
+  // Anzahl der unterst√ºtzten Papierformate ermitteln.
   PaperCount := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -625,10 +625,10 @@ begin
     Exit;
   end;
 
-  // Puffer passend zur tats‰chlichen Anzahl anlegen.
+  // Puffer passend zur tats√§chlichen Anzahl anlegen.
   SetLength(Papers, PaperCount);
 
-  // Papiergrˆﬂen abfragen.
+  // Papiergr√∂√üen abfragen.
   Res := DeviceCapabilities(
     PChar(FDevice),
     PChar(FPort),
@@ -738,7 +738,7 @@ begin
   begin
     pDevMode := nil;
 
-    // Erst Anzahl der unterst¸tzten Papierformate ermitteln.
+    // Erst Anzahl der unterst√ºtzten Papierformate ermitteln.
     PaperCount := DeviceCapabilities(
       PChar(FDevice),
       PChar(FPort),
@@ -749,7 +749,7 @@ begin
 
     if PaperCount > 0 then
     begin
-      // Puffer passend zur tats‰chlichen Anzahl anlegen.
+      // Puffer passend zur tats√§chlichen Anzahl anlegen.
       SetLength(p, PaperCount);
 
       // Papierformat-IDs abfragen.
@@ -806,7 +806,7 @@ begin
   if i >= 0 then
     PaperSizeIndex := i
   else
-    raise ThlException.CreateFmt(StrPapiergrˆﬂeSNicht, [Value]);
+    raise ThlException.CreateFmt(StrPapiergr√∂√üeSNicht, [Value]);
 end;
 
 procedure ThlPrinterNeu.SetPaperSourceIndex(Value: Integer);
@@ -826,7 +826,7 @@ begin
   if Value < 0 then
     Exit;
 
-  // Verhindert einen ung¸ltigen Zugriff auf PaperSourceNumbers.
+  // Verhindert einen ung√ºltigen Zugriff auf PaperSourceNumbers.
   if Value >= PaperSourceNumbers.Count then
     Exit;
 
@@ -835,7 +835,7 @@ begin
   begin
     pDevMode := nil;
 
-    // Erst Anzahl der vorhandenen Papierzuf¸hrungen ermitteln.
+    // Erst Anzahl der vorhandenen Papierzuf√ºhrungen ermitteln.
     BinCount := DeviceCapabilities(
       PChar(FDevice),
       PChar(FPort),
@@ -846,10 +846,10 @@ begin
 
     if BinCount > 0 then
     begin
-      // Puffer passend zur tats‰chlichen Anzahl anlegen.
+      // Puffer passend zur tats√§chlichen Anzahl anlegen.
       SetLength(Buffer, BinCount);
 
-      // Papierzuf¸hrungsnummern abfragen.
+      // Papierzuf√ºhrungsnummern abfragen.
       Res := DeviceCapabilities(
         PChar(FDevice),
         PChar(FPort),

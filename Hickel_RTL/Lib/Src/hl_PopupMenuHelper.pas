@@ -1,4 +1,4 @@
-unit hl_PopupMenuHelper;
+ï»¿unit hl_PopupMenuHelper;
 
 interface
 
@@ -39,12 +39,12 @@ begin
     (Mouse.CursorPos.X > oPoint.X + ctl.Width) or (Mouse.CursorPos.Y < oPoint.Y)
     or (Mouse.CursorPos.Y > oPoint.Y + ctl.Height) then
   begin
-    // Button möglicherweise per Tastatur bedient (Enter)
+    // Button mÃ¶glicherweise per Tastatur bedient (Enter)
     lPoint := ctl.ClientToScreen(Point(ctl.Width div 2, ctl.Height div 2));
   end
   else
   begin
-    // Button möglicherweise mit Maus bedient
+    // Button mÃ¶glicherweise mit Maus bedient
     lPoint := Mouse.CursorPos;
   end;
   Self.Popup(lPoint.X, lPoint.Y);

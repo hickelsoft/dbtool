@@ -1,4 +1,4 @@
-program DBTool;
+﻿program DBTool;
 
 {$INCLUDE '..\..\..\CORA.inc'}
 
@@ -48,7 +48,7 @@ begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
 
-  Application.Title := 'Datenbankoberfl�che';
+  Application.Title := 'Datenbankoberfläche';
   Application.CreateForm(TDLG_Main, DLG_Main);
   //  Application.CreateForm(TMDI_Database, MDI_Database);
 //  Application.CreateForm(TMDI_Table, MDI_Table);

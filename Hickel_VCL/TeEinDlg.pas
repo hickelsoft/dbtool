@@ -9,10 +9,6 @@ uses
 type
   TEditDlgFormat = (fText, fDate);
 
-{$IF CompilerVersion > 20.0} // Version geraten
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
-{$IFEND}
-
   TEditDlg = class(TComponent)
   private
     FVorgabe: string;
@@ -45,7 +41,7 @@ implementation
 
 procedure Register;
 begin
-  RegisterComponents('HS', [TEditDlg]);
+  RegisterComponents('HickelSOFT', [TEditDlg]);
 end;
 
 function TEditDlg.Execute(ParentForm: TForm; MaxLen: integer = 0;

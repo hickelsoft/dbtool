@@ -1,4 +1,4 @@
-unit hl.Datenbank.RowLock;
+ï»¿unit hl.Datenbank.RowLock;
 
 interface
 
@@ -14,7 +14,7 @@ type
 
 type
   // Achtung: Das ist der HL-RowLock . Er unterscheidet sich zum HCL-RowLock insofern,
-  // dass er allgemeiner gefasst ist, und nicht an CORA gebunden ist. Dafür entfallen
+  // dass er allgemeiner gefasst ist, und nicht an CORA gebunden ist. DafÃ¼r entfallen
   // allerdings CORA-spezifische Besonderheiten!
   ThlRowLock = record
   strict private
@@ -43,9 +43,9 @@ type
     procedure ResetResults;
 
     /// <summary>
-    /// Prüft, ob jemand die Sperre belegt hat und trägt das Ergebnis in die Felder LockedByOtherUser, LockedBy und LockedSince eingetragen.
+    /// PrÃ¼ft, ob jemand die Sperre belegt hat und trÃ¤gt das Ergebnis in die Felder LockedByOtherUser, LockedBy und LockedSince eingetragen.
     /// </summary>
-    /// <remarks>ACHTUNG! LockedByOtherUser wird gesetzt, auch wenn der Datensatz uns gehört. Muss später bearbeitet werden.</remarks>
+    /// <remarks>ACHTUNG! LockedByOtherUser wird gesetzt, auch wenn der Datensatz uns gehÃ¶rt. Muss spÃ¤ter bearbeitet werden.</remarks>
     procedure CheckLock;
   public
 
@@ -100,7 +100,7 @@ type
     property RecheckTimer: integer read _RecheckTimer write _RecheckTimer;
 {$ENDREGION}
     /// <summary>
-    /// Sperrt den Datensatz. Dies kann durchgeführt werden, wenn zuvor ein
+    /// Sperrt den Datensatz. Dies kann durchgefÃ¼hrt werden, wenn zuvor ein
     /// ReleaseLock stattgefunden hat oder wenn ein der Konstruktor ohne
     /// AAutomaticApply aufgerufen wurde.
     /// Achtung! Wirft keine Exception! Um eine Exception anzuzeigen,
@@ -117,14 +117,14 @@ type
     procedure ReleaseLock;
 
     /// <summary>
-    /// Prüft ob die Eigenschaft LockedByOtherUser wahr ist und gibt in diesem
+    /// PrÃ¼ft ob die Eigenschaft LockedByOtherUser wahr ist und gibt in diesem
     /// Falle eine Exception des Typs EhlDatasetLockedByOtherUser aus, die den
-    /// Benutzernamen LockedBy und das Sperrdatum LockedSince enthält.
+    /// Benutzernamen LockedBy und das Sperrdatum LockedSince enthÃ¤lt.
     /// </summary>
     procedure RaiseExceptionIfLocked;
 
     /// <summary>
-    /// Diese Funktion löscht alle Sperren eines anzugebenen Benutzers.
+    /// Diese Funktion lÃ¶scht alle Sperren eines anzugebenen Benutzers.
     /// </summary>
     /// <param name="AUsername">Der Benutzername, von dem alle Locks entfernt werden sollen.</param>
     class procedure RemoveAllUserLocks(aHlDB: ThlDatenbank;
@@ -210,9 +210,9 @@ var
   LowestInsertID: integer;
   query: string;
 begin
-  // Wenn das übertrieben oft aufgerufen wird, wird CORA langsam (Ticket 59369, 59374, 59381)
-  // Da der Rowlock aber unbedingt eine gültige Verbindung braucht, ist es OK, zumal Rowlocks nicht
-  // übermäßig verwendet werden sollen, aufgrund der Performance
+  // Wenn das Ã¼bertrieben oft aufgerufen wird, wird CORA langsam (Ticket 59369, 59374, 59381)
+  // Da der Rowlock aber unbedingt eine gÃ¼ltige Verbindung braucht, ist es OK, zumal Rowlocks nicht
+  // Ã¼bermÃ¤ÃŸig verwendet werden sollen, aufgrund der Performance
   _hlDB.RecheckConnectionStatus(nil);
 
   try
@@ -226,19 +226,19 @@ begin
 
     if LockedByOtherUser then
     begin
-      // Prüfen: Sind WIR der "Other user"?
+      // PrÃ¼fen: Sind WIR der "Other user"?
       if (LockedBy = Username) and (LockedOnPC = Computername) and AAllowOwnUser
       then
       begin
         // Der Datensatz ist von uns gesperrt. Wir lassen den Zugriff zu.
         _LockedByOtherUser := false;
-        // Wir fügen einen weiteren Eintrag in die Hilfstabelle ein, damit wir eine eigene _LockLFD bekommen
+        // Wir fÃ¼gen einen weiteren Eintrag in die Hilfstabelle ein, damit wir eine eigene _LockLFD bekommen
         _LockLFD := LockEintragen;
       end
       else
       begin
         // Datensatz ist von jemand anderes gesperrt.
-        // _LockLFD = 0, damit wir nicht bei einem versehentlichen Release deren Lock löschen
+        // _LockLFD = 0, damit wir nicht bei einem versehentlichen Release deren Lock lÃ¶schen
         _LockLFD := 0;
       end;
       Exit;
@@ -247,7 +247,7 @@ begin
     // Datensatz ist nicht gesperrt. Wir propagieren nun den Lock in der Hilfstabelle.
     _LockLFD := LockEintragen;
 
-    // Double Check: Wir prüfen nun, ob wir auch der Erste waren
+    // Double Check: Wir prÃ¼fen nun, ob wir auch der Erste waren
     query := 'select top 1 dsp.LFD, dsp.LOCKED_BY, dsp.LOCKED_ON_PC, dsp.LOCKED_SINCE from DATENSATZSPERRE dsp '
       + 'left join sys.dm_exec_connections sp ' +
       '  on sp.connection_id = dsp.CONNECTION_ID ' + 'where dsp.TABLENAME = ' +
@@ -280,7 +280,7 @@ begin
         // Jemand anderes hat zur selben Zeit gelocked und hatte sich schneller
         // in die Hilfstabelle eingetragen. Wir haben den Lock doch nicht erhalten.
 
-        DeleteLock; // unsere Eintragung rückgängig machen
+        DeleteLock; // unsere Eintragung rÃ¼ckgÃ¤ngig machen
 
         _LockedByOtherUser := true;
         _LockedBy := q1.{ FieldByName('LOCKED_BY') } Fields[1].AsWideString;
@@ -340,7 +340,7 @@ begin
       Exit;
     end;
 
-    // Ggf. warten und dann nochmal prüfen
+    // Ggf. warten und dann nochmal prÃ¼fen
     if _RecheckTimer <> -1 then
     begin
       Sleep(_RecheckTimer);

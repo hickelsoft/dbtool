@@ -1,7 +1,7 @@
-(*
-  * Diese Unit hackt TwwDBLookupComboDlg, um zu ermöglichen, dass OnCloseUp aufgerufen wird,
-  * wenn kein Lookup-Dataset vorhanden ist. Dies ermöglicht uns, ein Eingabefeld mit den
-  * schönen 3 Pünktchen zu haben, und trotzdem unseren gelben Suchdialog anstelle des
+ï»¿(*
+  * Diese Unit hackt TwwDBLookupComboDlg, um zu ermÃ¶glichen, dass OnCloseUp aufgerufen wird,
+  * wenn kein Lookup-Dataset vorhanden ist. Dies ermÃ¶glicht uns, ein Eingabefeld mit den
+  * schÃ¶nen 3 PÃ¼nktchen zu haben, und trotzdem unseren gelben Suchdialog anstelle des
   * Schrott-Dialogs von InfoPower zu verwenden.
   * -- DM 16.12.2016
   *

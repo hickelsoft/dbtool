@@ -1,7 +1,7 @@
-unit hl_ExceptionLogger;
+ï»¿unit hl_ExceptionLogger;
 
-// TODO: Eine API zur Verfügung stellen, mit der Anwendungen eigene Felder
-// zum Stacktrace hinzufügen können (z.B. MandantNr etc).
+// TODO: Eine API zur VerfÃ¼gung stellen, mit der Anwendungen eigene Felder
+// zum Stacktrace hinzufÃ¼gen kÃ¶nnen (z.B. MandantNr etc).
 
 interface
 
@@ -10,10 +10,10 @@ uses
 
 type
   EHlBedienfehler = class(ThlException);
-  // für diese Exceptions wird kein Stacktrace erstellt
+  // fÃ¼r diese Exceptions wird kein Stacktrace erstellt
 
   ThlExceptionLogger = record
-    /// <summary>Speichert alle notwendigen Informationen über eine Exception, inklusive CallStack (benötigt JEDI).</summary>
+    /// <summary>Speichert alle notwendigen Informationen Ã¼ber eine Exception, inklusive CallStack (benÃ¶tigt JEDI).</summary>
     /// <remarks>Damit der Call-Stack funktioniert, muss "Mapping" in den Linker-Einstellungen auf Detailliert gestellt werden. Weitere Informationen im Ordner "Dokumentation Entwicklung".</remarks>
     /// <author>Daniel Marschall</author>
     class procedure LogException(e: Exception; hlExceptionLog: ThlLog); static;
@@ -23,8 +23,8 @@ implementation
 
 uses
   // Delphi 13:
-  // JEDI über GetIt PackageManager installieren,
-  // danach install.bat aufrufen über C:\Users\dmarschall\Documents\Embarcadero\Studio\37.0\CatalogRepository\JEDICodeLibraryJCL-13\2025.10
+  // JEDI Ã¼ber GetIt PackageManager installieren,
+  // danach install.bat aufrufen Ã¼ber C:\Users\dmarschall\Documents\Embarcadero\Studio\37.0\CatalogRepository\JEDICodeLibraryJCL-13\2025.10
   JclDebug, Windows, Dateutils;
 
 var

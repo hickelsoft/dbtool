@@ -1,4 +1,4 @@
-unit hl.Utils.Gui;
+Ôªøunit hl.Utils.Gui;
 
 interface
 
@@ -44,10 +44,10 @@ function AdvSelectDirectory(const Caption: string;
 // Quelle: http://www.swissdelphicenter.ch/de/showcode.php?id=1802
 
 {
-  Dieser Code zeigt den SelectDirectory-Dialog mit zus‰tzlichen Erweiterungen:
+  Dieser Code zeigt den SelectDirectory-Dialog mit zus√§tzlichen Erweiterungen:
   - eine Edit-Box, wo der Benutzer den Verzeichnisnamen eingeben kann,
-  - auch Dateien kˆnnen in der Liste angezeigt werden,
-  - eine Schaltfl‰che zum Erstellen neuer Verzeichnisse.
+  - auch Dateien k√∂nnen in der Liste angezeigt werden,
+  - eine Schaltfl√§che zum Erstellen neuer Verzeichnisse.
 }
 
 // callback function that is called when the dialog has been initialized
@@ -87,7 +87,7 @@ var
   Eaten, Flags: LongWord;
 const
   // necessary for some of the additional expansions
-  // notwendig f¸r einige der zus‰tzlichen Erweiterungen
+  // notwendig f√ºr einige der zus√§tzlichen Erweiterungen
   BIF_USENEWUI = $0040;
   BIF_NOCREATEDIRS = $0200;
 begin
@@ -172,7 +172,7 @@ end;
 
 function EnterToTabAllowed(f: TForm): boolean;
 begin
-  // Tastenfunktionen auﬂerhalb des Grids zum Weiterschalten ( Tab-Ersatz )
+  // Tastenfunktionen au√üerhalb des Grids zum Weiterschalten ( Tab-Ersatz )
   Result := (f.ActiveControl <> nil) and
     (f.ActiveControl.classname <> 'TwwDBGrid') and
     (f.ActiveControl.classname <> 'TMemo') and
@@ -212,7 +212,7 @@ end;
 
 procedure MDI_Form_BringToFront(frm: TForm);
 begin
-  // Anmerkung DM: Das ist bestimmt alles doppelt gemoppelt. Sollte man nochmal genau pr¸fen!
+  // Anmerkung DM: Das ist bestimmt alles doppelt gemoppelt. Sollte man nochmal genau pr√ºfen!
   if frm.WindowState = wsMinimized then
     frm.WindowState := wsNormal;
   frm.Show;

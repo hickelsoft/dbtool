@@ -1,4 +1,4 @@
-unit Main;
+ï»¿unit Main;
 
 {$INCLUDE 'Globals.inc'}
 
@@ -162,7 +162,7 @@ resourcestring
   SSNotFound = '%s nicht gefunden';
   SModeIsNotS = '%s: Modus ist nicht "%s"';
   SSqlConnStrNotFoundInS = 'SQLConnStr innerhalb %s nicht gefunden';
-  SInvalidModeInS = 'Ungültiger Client/Server Modus in %s';
+  SInvalidModeInS = 'UngÃ¼ltiger Client/Server Modus in %s';
 begin
   // Bitte Synchron halten mit THsInfo2Kern.ConnectionString
 
@@ -229,17 +229,17 @@ begin
     FreeAndNil(iniClient);
   end;
 
-  // Der Anwendungsname muss einheitlich sein, sonst kann die Anzahl gleichzeitiger Benutzer (für die Lizenz) nicht ermittelt werden
+  // Der Anwendungsname muss einheitlich sein, sonst kann die Anzahl gleichzeitiger Benutzer (fÃ¼r die Lizenz) nicht ermittelt werden
   result := StringReplace(result, 'Application Name', 'emaN noitacilppA',
     [rfReplaceAll, rfIgnoreCase]); // do not localize
   // result := result + ';Application Name=' + DB_APPLICATION_NAME;
-  // Entfernt, da sonst DBTool zur Lizenzanzahl hinzuzählt
+  // Entfernt, da sonst DBTool zur Lizenzanzahl hinzuzÃ¤hlt
 
   // Geheimes HickelSOFT "sa" Passwort sollte nicht in der Config.ini stehen
   result := StringReplace(result, '???', HS_SA_DB_PASSWORD, []);
   // do not localize
 
-  // Automatisch den besten SQL Client Treiber wählen
+  // Automatisch den besten SQL Client Treiber wÃ¤hlen
   result := StringReplace(result, 'Provider=(Auto)',
     'Provider=' + SqlServerProvider, []);
 
@@ -275,10 +275,10 @@ begin
   sExt := AnsiUpperCase(ExtractFileExt(FileName));
   sPath := ExtractFilePath(FileName);
 
-  // Lokale Tabelle: Ggf. Datenbank öffnen, Tabelle auf jeden Fall
+  // Lokale Tabelle: Ggf. Datenbank Ã¶ffnen, Tabelle auf jeden Fall
   if (sExt = '.DBF') or (sExt = '.DB') then // do not localize
   begin
-    // Prüfen: Ist die Datenbank schon offen?
+    // PrÃ¼fen: Ist die Datenbank schon offen?
     aDbFrm := nil;
     for i := 0 to MDIChildCount - 1 do
     begin
@@ -291,18 +291,18 @@ begin
       end;
     end;
 
-    // Wenn nicht, Datenbank neu öffnen!
+    // Wenn nicht, Datenbank neu Ã¶ffnen!
     if not Assigned(aDbFrm) then
     begin
       aDbFrm := TMDI_Database.Create(Self, sPath);
     end;
 
-    // Tabelle öffnen
+    // Tabelle Ã¶ffnen
     aDbFrm.OpenTable(ExtractFileName(FileName));
   end
   else
   begin
-    // Prüfen: Ist die Datenbank schon offen?
+    // PrÃ¼fen: Ist die Datenbank schon offen?
     aDbFrm := nil;
     for i := 0 to MDIChildCount - 1 do
     begin
@@ -315,7 +315,7 @@ begin
       end;
     end;
 
-    // Wenn nicht, Datenbank neu öffnen!
+    // Wenn nicht, Datenbank neu Ã¶ffnen!
     if not Assigned(aDbFrm) then { aDbFrm := }
       TMDI_Database.Create(Self, FileName);
   end;
@@ -342,7 +342,7 @@ begin
   try
     if aDlg.ShowModal = mrOk then
     begin
-      // SQL-Server-Datenbank öffnen
+      // SQL-Server-Datenbank Ã¶ffnen
       OpenFile('_SQLSRV:Initial Catalog=' + aDlg.lbDatabases.Items.Strings
         [aDlg.lbDatabases.ItemIndex] + ';Data Source=' + aDlg.eServer.Text +
         ';'); // do not localize
@@ -357,7 +357,7 @@ var
   aDlg: TDLG_OpenMySqlDb;
 resourcestring
   SMySqlUnstable =
-    'Die MySQL-Unterstützung befindet sich noch im Experimentalstadium. Der Datenzugriff funktioniert, ist aber noch nicht so stabil wie bei den anderen Datenbankservern.';
+    'Die MySQL-UnterstÃ¼tzung befindet sich noch im Experimentalstadium. Der Datenzugriff funktioniert, ist aber noch nicht so stabil wie bei den anderen Datenbankservern.';
 begin
   Application.MessageBox(PChar(SMySqlUnstable), PChar(Application.Title),
     MB_ICONINFORMATION + MB_OK);
@@ -365,7 +365,7 @@ begin
   try
     if aDlg.ShowModal = mrOk then
     begin
-      // MySQL-Datenbank öffnen
+      // MySQL-Datenbank Ã¶ffnen
       OpenFile('_MYSQL:database=' + aDlg.lbDatabases.Items.Strings
         [aDlg.lbDatabases.ItemIndex] + ';server=' + aDlg.eServer.Text + ';');
       // do not localize
@@ -410,7 +410,7 @@ procedure TDLG_Main.SystemExecuteMacro(Sender: TObject; Msg: TStrings);
 var
   sBuffer: String;
 begin
-  // Per DDE übergebene Dateien öffnen
+  // Per DDE Ã¼bergebene Dateien Ã¶ffnen
   if (Copy(Msg.Strings[0], 1, 7) = '[open("') and not Modus_CORA_Verzeichnis and
     not Modus_HsInfo2_Verzeichnis then // do not localize
   begin
@@ -430,13 +430,13 @@ var
   downloadedFile: string;
 resourcestring
   SLocalMd5Error =
-    'DBTool kann nicht nach Updates suchen, da es nicht fest auf diesen Computer installiert ist. Bei portablen Versionen schauen Sie bitte regelmäßig auf github.com/hickelsoft/dbtool nach Updates.';
+    'DBTool kann nicht nach Updates suchen, da es nicht fest auf diesen Computer installiert ist. Bei portablen Versionen schauen Sie bitte regelmÃ¤ÃŸig auf github.com/hickelsoft/dbtool nach Updates.';
   SRemoteMd5Error =
-    'Fehler beim Abfragen der Prüfsumme vom Server. Bitte prüfen Sie Ihre Internetverbindung oder schauen Sie auf github.com/hickelsoft/dbtool nach Updates';
+    'Fehler beim Abfragen der PrÃ¼fsumme vom Server. Bitte prÃ¼fen Sie Ihre Internetverbindung oder schauen Sie auf github.com/hickelsoft/dbtool nach Updates';
   SWaitUpdateDownload = 'Update herunterladen...';
   SNewVersionAvailable =
-    'Eine neue Version ist verfügbar! Jetzt herunterladen?';
-  SNoNewVersion = 'Keine neuen Updates verfügbar.';
+    'Eine neue Version ist verfÃ¼gbar! Jetzt herunterladen?';
+  SNoNewVersion = 'Keine neuen Updates verfÃ¼gbar.';
   HMacError = 'HMAC Fehler. Bitte Download erneut versuchen.';
 begin
   if Modus_CORA_Verzeichnis or Modus_HsInfo2_Verzeichnis then
@@ -542,9 +542,9 @@ var
   aDb: TDbToolDatabase;
   aDateinameBasis: string;
 resourcestring
-  SFirstExecuteQuery = 'Bitte zuerst Abfrage ausführen';
+  SFirstExecuteQuery = 'Bitte zuerst Abfrage ausfÃ¼hren';
   SQueryS = 'Abfrage_%s';
-  SSelectFittingForm = 'Bitte passendes Fenster auswählen.';
+  SSelectFittingForm = 'Bitte passendes Fenster auswÃ¤hlen.';
 begin
   if ActiveMDIChild is TMDI_Table then
   begin
@@ -613,7 +613,7 @@ var
   anItem: TMenuItem;
   i: Integer;
 begin
-  // Untermenüs "Datenbankfenster" und "Tabellenfenster" leeren
+  // UntermenÃ¼s "Datenbankfenster" und "Tabellenfenster" leeren
   while Datenbankfenster1.Count > 0 do
   begin
     anItem := Datenbankfenster1.Items[0];
@@ -642,7 +642,7 @@ begin
     end;
   end;
 
-  // Untermenüs "Datenbankfenster" und "Tabellenfenster" neu füllen
+  // UntermenÃ¼s "Datenbankfenster" und "Tabellenfenster" neu fÃ¼llen
   for i := 0 to MDIChildCount - 1 do
   begin
     anItem := TMenuItem.Create(Self);
@@ -726,8 +726,8 @@ begin
   reg := TRegistry.Create;
   try
     reg.RootKey := HKEY_LOCAL_MACHINE;
-    if ((WindowsBits = 32) and reg.OpenKey('SOFTWARE\Borland\Database Engine', false)) or
-       ((WindowsBits = 64) and reg.OpenKey('SOFTWARE\WOW6432Node\Borland\Database Engine', false)) then
+    if (((WindowsBits = 32) or IsWow64) and reg.OpenKeyReadOnly('SOFTWARE\Borland\Database Engine')) or
+       ((WindowsBits = 64) and reg.OpenKeyReadOnly('SOFTWARE\WOW6432Node\Borland\Database Engine')) then
     begin
       if reg.ValueExists('DLLPath') and
          FileExists(IncludeTrailingPathDelimiter(reg.ReadString('DLLPath'))+'bdeadmin.exe') then
@@ -776,7 +776,7 @@ begin
   (*
     CanClose := false;
 
-    // Erst alle Nicht-Datenbankfenster (da diese ein eigenes OnCloseQuery haben könnten)
+    // Erst alle Nicht-Datenbankfenster (da diese ein eigenes OnCloseQuery haben kÃ¶nnten)
     while true do
     begin
     i := GetFirstNonDatabaseWindow;
@@ -785,7 +785,7 @@ begin
     Application.ProcessMessages;
     end;
 
-    // Nun alle Datenbankfenster (Das Schließen macht alle abhängigen Fenster ohne Abfrage kaputt)
+    // Nun alle Datenbankfenster (Das SchlieÃŸen macht alle abhÃ¤ngigen Fenster ohne Abfrage kaputt)
     while MDIChildCount > 0 do
     begin
     MDIChildren[0].Close;
@@ -887,13 +887,13 @@ begin
   end
   else if Modus_CORA_Verzeichnis then
   begin
-    // Bei CORAplus und HS-Info 2.0 direkt die Datenbank öffnen
+    // Bei CORAplus und HS-Info 2.0 direkt die Datenbank Ã¶ffnen
     FileOpenSqlServerDb.Execute;
   end
   else if (ParamCount > 0) and (ParamStr(1) <> '-Embedding') then
   // do not localize
   begin
-    // Per Kommandozeile übergebene Dateien öffnen
+    // Per Kommandozeile Ã¼bergebene Dateien Ã¶ffnen
     for i := 1 to ParamCount do
     begin
       OpenFile(ParamStr(i));

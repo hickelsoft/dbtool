@@ -1,7 +1,7 @@
-unit Export;
+ï»¿unit Export;
 
-// TODO: Problem: "Memo" Felder werden im Export überhaupt nicht angezeigt und also auch nicht exportiert
-// TODO: fragen ob man datei ersetzen möchte
+// TODO: Problem: "Memo" Felder werden im Export Ã¼berhaupt nicht angezeigt und also auch nicht exportiert
+// TODO: fragen ob man datei ersetzen mÃ¶chte
 
 // TODO: Folgende Feldtypen sind derzeit nicht implementiert:
 (*
@@ -214,7 +214,7 @@ end;
 procedure TDLG_Export.btnCancelClick(Sender: TObject);
 resourcestring
   SAreYouSureExportCancel =
-    'Sind Sie sicher, dass Sie den Datenexport abbrechen möchten?';
+    'Sind Sie sicher, dass Sie den Datenexport abbrechen mÃ¶chten?';
 begin
   if FIsWorking then
     if Application.MessageBox(PChar(SAreYouSureExportCancel),
@@ -230,7 +230,7 @@ var
   supportedDataType: Boolean;
 resourcestring
   SFieldTypeNotSupported =
-    'Achtung: Feld %s hat nicht unterstützten Feldtyp %d!';
+    'Achtung: Feld %s hat nicht unterstÃ¼tzten Feldtyp %d!';
 begin
   if Notebook1.ActivePage = '0' then
   begin
@@ -507,40 +507,40 @@ var
   labelText: string;
 resourcestring
   SDBaseInfoText =
-    'dBase ist das Format der Wahl, wenn es darauf ankommt, dass möglichst ' +
-    'viele Programme die exportierten Daten lesen können.<BR><BR>' +
-    'DBTool exportiert in das dBase für Windows-Format, das als eines ' +
-    'der Standardformate für den Datenaustausch gilt. Dafür sind speziellere ' +
-    'Feldtypen, z.B. Auto-Inkrement-Felder, nicht möglich, und ' +
-    'werden beim Export nicht berücksichtigt.';
+    'dBase ist das Format der Wahl, wenn es darauf ankommt, dass mÃ¶glichst ' +
+    'viele Programme die exportierten Daten lesen kÃ¶nnen.<BR><BR>' +
+    'DBTool exportiert in das dBase fÃ¼r Windows-Format, das als eines ' +
+    'der Standardformate fÃ¼r den Datenaustausch gilt. DafÃ¼r sind speziellere ' +
+    'Feldtypen, z.B. Auto-Inkrement-Felder, nicht mÃ¶glich, und ' +
+    'werden beim Export nicht berÃ¼cksichtigt.';
   SHtmlInfoText =
-    'HTML ist ideal für den Export von Daten, wenn verschiedene Computersysteme '
+    'HTML ist ideal fÃ¼r den Export von Daten, wenn verschiedene Computersysteme '
     + 'darauf zugreifen sollen.<BR><BR>Das Format ist durch ' +
-    'seine Plattformunabhängigkeit besonders für eine Veröffentlichung ' +
+    'seine PlattformunabhÃ¤ngigkeit besonders fÃ¼r eine VerÃ¶ffentlichung ' +
     'im Internet geeignet. Allerdings gibt es nicht viele Programme,' +
-    'die HTML-Dateien als Datenquelle nutzen können.';
+    'die HTML-Dateien als Datenquelle nutzen kÃ¶nnen.';
   SParadoxInfoText =
     'Paradox ist ein sehr komplexes Datenbankformat, das viele verschiedene ' +
-    'Datentypen speichern kann. Es ist die erste Wahl, wenn möglichst ' +
+    'Datentypen speichern kann. Es ist die erste Wahl, wenn mÃ¶glichst ' +
     'alle Datenbankfelder exportiert werden sollen.<BR><BR>' +
     'DBTool exportiert in das Paradox5-Format, das von vielen Programmen ' +
-    'eingelesen werden kann, und gleichzeitig eine große Menge an Feldtypen ' +
-    'zur Verfügung stellt.';
+    'eingelesen werden kann, und gleichzeitig eine groÃŸe Menge an Feldtypen ' +
+    'zur VerfÃ¼gung stellt.';
   SCsvInfoText =
     'Durch Trennzeichen (Komma, Semikolon usw.) getrennter Text kann ' +
     'von sehr vielen Programmen eingelesen werden, und stellt durch seine ' +
-    'Einfachheit eines der Standardformate für den Datenaustausch ' +
-    'dar. Größere oder binäre Feldtypen, wie Memo- oder Grafikfelder,' +
-    'können allerdings nicht exportiert werden.<BR><BR>TIPP:<BR>' +
-    'Mit den Standardeinstellungen exportierte Daten können direkt ' +
+    'Einfachheit eines der Standardformate fÃ¼r den Datenaustausch ' +
+    'dar. GrÃ¶ÃŸere oder binÃ¤re Feldtypen, wie Memo- oder Grafikfelder,' +
+    'kÃ¶nnen allerdings nicht exportiert werden.<BR><BR>TIPP:<BR>' +
+    'Mit den Standardeinstellungen exportierte Daten kÃ¶nnen direkt ' +
     'in Microsoft Excel eingelesen werden!';
   SXmlInfoText =
-    'XML ist der neue Standard für den Datenaustausch im Internet. Immer ' +
-    'mehr Programme unterstützen dieses Format.<BR><BR>Allerdings ' +
-    'können keine Grafiken oder Memos exportiert werden.';
+    'XML ist der neue Standard fÃ¼r den Datenaustausch im Internet. Immer ' +
+    'mehr Programme unterstÃ¼tzen dieses Format.<BR><BR>Allerdings ' +
+    'kÃ¶nnen keine Grafiken oder Memos exportiert werden.';
   SSqldumpInfoText =
-    'Mit einem SQL-Dump können Sie INSERT-Anweisungen erfolgen, ' +
-    'um Daten per Abfrage zu übermitteln.<BR><BR>' +
+    'Mit einem SQL-Dump kÃ¶nnen Sie INSERT-Anweisungen erfolgen, ' +
+    'um Daten per Abfrage zu Ã¼bermitteln.<BR><BR>' +
     'Achtung: Dieses Feature ist experimentell und kann noch Fehler aufweisen.';
 begin
   if rgDateiformate.ItemIndex = RG_DATEIFORMAT_DBASE then
@@ -612,19 +612,19 @@ var
 {$ENDIF}
   function ToHtml(sText: string): string;
   begin
-    sText := StringReplace(sText, 'Ä', '&Auml;', [rfReplaceAll]);
+    sText := StringReplace(sText, 'Ã„', '&Auml;', [rfReplaceAll]);
     // do not localize
-    sText := StringReplace(sText, 'Ö', '&Ouml;', [rfReplaceAll]);
+    sText := StringReplace(sText, 'Ã–', '&Ouml;', [rfReplaceAll]);
     // do not localize
-    sText := StringReplace(sText, 'Ü', '&Uuml;', [rfReplaceAll]);
+    sText := StringReplace(sText, 'Ãœ', '&Uuml;', [rfReplaceAll]);
     // do not localize
-    sText := StringReplace(sText, 'ä', '&auml;', [rfReplaceAll]);
+    sText := StringReplace(sText, 'Ã¤', '&auml;', [rfReplaceAll]);
     // do not localize
-    sText := StringReplace(sText, 'ö', '&ouml;', [rfReplaceAll]);
+    sText := StringReplace(sText, 'Ã¶', '&ouml;', [rfReplaceAll]);
     // do not localize
-    sText := StringReplace(sText, 'ü', '&uuml;', [rfReplaceAll]);
+    sText := StringReplace(sText, 'Ã¼', '&uuml;', [rfReplaceAll]);
     // do not localize
-    sText := StringReplace(sText, 'ß', '&szlig;', [rfReplaceAll]);
+    sText := StringReplace(sText, 'ÃŸ', '&szlig;', [rfReplaceAll]);
     // do not localize
     sText := StringReplace(sText, '<', '&lt;', [rfReplaceAll]);
     // do not localize
@@ -649,15 +649,15 @@ var
   end;
 
 resourcestring
-  SFileAlreadyExistsOverwrite = 'Datei %s existiert bereits. Überschreiben?';
+  SFileAlreadyExistsOverwrite = 'Datei %s existiert bereits. Ãœberschreiben?';
   SDbQuery = 'Datenbankabfrage';
-  SExportDBaseRunning = 'Export ins dBase-Format läuft...';
-  SExportHtmlRunning = 'Export ins HTML-Format läuft...';
-  SExportParadoxRunning = 'Export ins Paradox-Format läuft...';
-  SExportCsvRunning = 'Export ins CSV-Format läuft...';
-  SExportXmlRunning = 'Export ins XML-Format läuft...';
-  SExportSqlDumpRunning = 'SQL-Dump-Export läuft...';
-  SBde64NotSupported = 'BDE wird von 64-Bit Build von DBTool nicht unterstützt';
+  SExportDBaseRunning = 'Export ins dBase-Format lÃ¤uft...';
+  SExportHtmlRunning = 'Export ins HTML-Format lÃ¤uft...';
+  SExportParadoxRunning = 'Export ins Paradox-Format lÃ¤uft...';
+  SExportCsvRunning = 'Export ins CSV-Format lÃ¤uft...';
+  SExportXmlRunning = 'Export ins XML-Format lÃ¤uft...';
+  SExportSqlDumpRunning = 'SQL-Dump-Export lÃ¤uft...';
+  SBde64NotSupported = 'BDE wird von 64-Bit Build von DBTool nicht unterstÃ¼tzt';
   SDBToolHtmlComment = 'Created by HickelSOFT DBTool';
   SExportDone = 'Export abgeschlossen.';
 begin

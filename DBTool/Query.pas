@@ -1,4 +1,4 @@
-unit Query;
+ï»¿unit Query;
 
 {$INCLUDE 'Globals.inc'}
 
@@ -79,7 +79,7 @@ uses
 
 constructor TMDI_Query.Create(Owner: TComponent; DbFrm: TMDI_Database);
 resourcestring
-  SQueryFor = 'Abfrage für %s';
+  SQueryFor = 'Abfrage fÃ¼r %s';
 begin
   inherited Create(Owner);
 
@@ -100,10 +100,10 @@ end;
 
 procedure TMDI_Query.DataSource1DataChange(Sender: TObject; Field: TField);
 resourcestring
-  SDatasetsD = 'Datensätze: %.0n';
+  SDatasetsD = 'DatensÃ¤tze: %.0n';
 begin
   // TStatusBar hat einen Bug: Wenn man ein neues MDI-Fenster aufmacht, dann
-  // verschwindet der SimpleText für immer.
+  // verschwindet der SimpleText fÃ¼r immer.
   QueryStatusPanel.Caption := '  ' + Format(SDatasetsD,
     [TDataSource(Sender).DataSet.RecordCount / 1.0]);
 end;
@@ -123,7 +123,7 @@ end;
 
 procedure TMDI_Query.FormCloseQuery(Sender: TObject; var CanClose: boolean);
 resourcestring
-  SReallyClose = 'Fenster schließen und Abfrage verwerfen?';
+  SReallyClose = 'Fenster schlieÃŸen und Abfrage verwerfen?';
 begin
   if (Trim(Memo1.Text) <> '') and (Memo1.Modified) then
   begin
@@ -183,7 +183,7 @@ end;
 procedure TMDI_Query.dbgTableKeyUp(Sender: TObject; var Key: word;
   Shift: TShiftState);
 begin
-  // TODO: sorgt dieser code für gelegentliche abstürze bei inplaceeditor "Listenindex überschreitet maximum (-1)"?
+  // TODO: sorgt dieser code fÃ¼r gelegentliche abstÃ¼rze bei inplaceeditor "Listenindex Ã¼berschreitet maximum (-1)"?
   if Assigned(dbgTable.InplaceEditor) and dbgTable.InplaceEditor.ClassNameIs
     ('TwwInplaceEdit') then // do not localize
   begin
@@ -208,7 +208,7 @@ begin
   end;
   if (Key = VK_ESCAPE) and (not Assigned(DataSource1.DataSet) or
     not(DataSource1.DataSet.State in [dsEdit, dsInsert]))
-  // TODO: Wenn man im Eingabemodus von einem Darumsfeld ist, dann wird ESC trotzdem dazu führen, dass man rausfliegt. InplaceEditor ist bei DateTime-Edit nicht gesetzt
+  // TODO: Wenn man im Eingabemodus von einem Darumsfeld ist, dann wird ESC trotzdem dazu fÃ¼hren, dass man rausfliegt. InplaceEditor ist bei DateTime-Edit nicht gesetzt
     and not(Assigned(dbgTable.InplaceEditor) and
     dbgTable.InplaceEditor.ClassNameIs('TwwInplaceEdit') and
     dbgTable.InplaceEditor.Visible) // do not localize
@@ -228,8 +228,8 @@ end;
 
 procedure TMDI_Query.FindDialog1Close(Sender: TObject);
 begin
-  // Workaround für seltsamen Fehler, nämlich wird beim schließen des Suchen-Dialogs
-  // eine Anwendung aus dem Hintergrund vorgeholt, nämlich wenn MainFormOnTaskBar=true
+  // Workaround fÃ¼r seltsamen Fehler, nÃ¤mlich wird beim schlieÃŸen des Suchen-Dialogs
+  // eine Anwendung aus dem Hintergrund vorgeholt, nÃ¤mlich wenn MainFormOnTaskBar=true
   // Die ganzen Tipps im Internet mit Popupmode usw. klappen incht...
   SetForegroundWindow(Application.Handle);
 end;
@@ -391,7 +391,7 @@ var
   sLine: string;
   RowsAffected: integer;
 resourcestring
-  SSqlExecuted = 'SQL-Befehl ausgeführt.';
+  SSqlExecuted = 'SQL-Befehl ausgefÃ¼hrt.';
   SDRowsAffected = '%d Zeilen betroffen.';
 begin
   // Bitte Synchron halten:  DBtool\Query.pas  und hcg_Generic_SQL_Query.pas
@@ -414,8 +414,8 @@ begin
       begin
         if sLine[iPos] = '''' then
           bQuote := not bQuote
-          // Hier werden "--" Kommentare berücksichtigt
-          // TODO: Auch /* */ Kommentare berücksichtigen!!!
+          // Hier werden "--" Kommentare berÃ¼cksichtigt
+          // TODO: Auch /* */ Kommentare berÃ¼cksichtigen!!!
         else if (sLine[iPos] = '-') and (sLine[iPos + 1] = '-') and not bQuote
         then
         begin
@@ -436,7 +436,7 @@ begin
     FreeAndNil(slTmp);
   end;
 
-  // 2. Schritt: Vielleicht haben wir mehrere Befehle auf einmal... Splitten und einzeln ausführen.
+  // 2. Schritt: Vielleicht haben wir mehrere Befehle auf einmal... Splitten und einzeln ausfÃ¼hren.
 
   sGesamtMitZeilenumbruechen := sGesamt;
   sGesamt := Trim(StringReplace(StringReplace(sGesamt, #13, ' ',
@@ -494,7 +494,7 @@ begin
 
   dbgTable.TabStop := true; // DataSource1.DataSet.RecordCount > 0;
   dbgTable.Visible := true;
-  // war bug: wenn man im query fenster ist und auf den leeren dbgrid klickt und dann eine taste drückt, kommt listenindex fehler!
+  // war bug: wenn man im query fenster ist und auf den leeren dbgrid klickt und dann eine taste drÃ¼ckt, kommt listenindex fehler!
 
   if not bLastWasQuery then
   begin

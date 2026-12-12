@@ -18,6 +18,8 @@ function extractComponentsFromDfm($dfmPath) {
 				$line = mb_convert_encoding($line, 'UTF-8', 'ISO-8859-1');
 			}
 
+			if (stripos($line, "TfcOutlookPanel") !== false) continue;
+
             if (stripos($line, "object ") === 0) {
                 $parts = explode(':', $line);
 				if (count($parts) < 2) continue;
@@ -101,9 +103,7 @@ function compareComponents($dfmComponents, $pasComponents) {
 
 $dfmFiles = findDFMFiles($directory);
 foreach ($dfmFiles as $xx) {
-	if (strpos($xx, 'VCL_WOLL2WOLL') !== false) continue;
-	if (strpos($xx, 'VCL_DELPHIZIP') !== false) continue;
-	if (strpos($xx, 'VCL_CRW11') !== false) continue;
+	if (strpos($xx, 'VCL_CRW11\\Delphi\\') !== false) continue; // in DelphiNew sind die Sachen korrigiert
 
 	$dfmPath = $xx;
 	$pasPath = str_replace('.dfm', '.pas', $xx);

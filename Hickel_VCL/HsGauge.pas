@@ -1,4 +1,4 @@
-unit HsGauge;
+﻿unit HsGauge;
 
 interface
 
@@ -7,10 +7,6 @@ uses
 
 type
   THsGaugeKind = (gkHorizontalBar, gkVerticalBar);
-
-{$IF CompilerVersion > 20.0} // Version geraten
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
-{$IFEND}
 
   THsGauge = class(TGauge)
   private
@@ -47,7 +43,7 @@ const
 
 procedure Register;
 begin
-  RegisterComponents('Hs', [THsGauge]);
+  RegisterComponents('HickelSOFT', [THsGauge]);
 end;
 
 { THsGauge }
@@ -79,7 +75,7 @@ var
   bR2, bG2, bB2: byte;
   aColor1, aColor2: LongInt;
   dCurrentR, dCurrentG, dCurrentB, dRStep, dGStep, dBStep: double;
-  // f�r mehr Geschwindigkeit!
+  // für mehr Geschwindigkeit!
   iFillStep: integer;
 begin
   aBitmap.Height := Height;

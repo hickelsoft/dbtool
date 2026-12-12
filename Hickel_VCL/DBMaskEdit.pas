@@ -20,10 +20,6 @@ uses
   StdCtrls, Mask, db, dbctrls, Variants;
 
 type
-{$IF CompilerVersion > 20.0} // Version guessed
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)] // (by HickelSOFT)
-{$IFEND}
-
   TDBMaskEdit = class(TMaskEdit)
   private
     fDataLink: TFieldDataLink;
@@ -53,7 +49,7 @@ implementation
 
 procedure Register;
 begin
-  RegisterComponents('Data Controls', [TDBMaskEdit]);
+  RegisterComponents('HickelSOFT', [TDBMaskEdit]);
 end;
 
 { TDBMaskEdit }

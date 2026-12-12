@@ -1,7 +1,7 @@
-unit Import;
+ï»¿unit Import;
 
 {$INCLUDE 'Globals.inc'}
-// TODO: Bei den Verknüpfungen (lbSrc, lbDst) wird beim hinzufügen und löschen
+// TODO: Bei den VerknÃ¼pfungen (lbSrc, lbDst) wird beim hinzufÃ¼gen und lÃ¶schen
 // die Original-Reihenfolge nicht mehr beibehalten.
 
 interface
@@ -131,7 +131,7 @@ uses
   Globals;
 
 resourcestring
-  SClose = 'Schließen';
+  SClose = 'SchlieÃŸen';
 
 constructor TDLG_Import.Create(Owner: TComponent; aDB: TDbToolDatabase;
   aDS: TDataSet; sTable: String);
@@ -178,11 +178,11 @@ procedure TDLG_Import.LoadFile(sFileName: string);
 var
   i: integer;
 resourcestring
-  SCannotOpenFile = 'Die Datei konnte nicht geöffnet werden. (%s)';
+  SCannotOpenFile = 'Die Datei konnte nicht geÃ¶ffnet werden. (%s)';
 begin
   try
     // TODO: Aus irgendeinem Grund kann ich keine Dateien mit Sonderzeichen importieren
-    // => wenn datei aus david kommt (holz mail 09.12.2019), dann ist "ä" nicht im richtigen Unicode, sondern composed (zusammengesetzt aus a und den Punkten oben)
+    // => wenn datei aus david kommt (holz mail 09.12.2019), dann ist "Ã¤" nicht im richtigen Unicode, sondern composed (zusammengesetzt aus a und den Punkten oben)
     FCSVLines.LoadFromFile(sFileName);
   except
     on E: EAbort do
@@ -196,7 +196,7 @@ begin
   end;
 
   // Achtung: Die Anzeige hat Limitierungen. So wird jede Zeile z.B. nach max 1024 Zeichen umgebrochen.
-  // Das ist der Grund, wieso wir für die Datenverarbeitung eine reine StringList (FCSVLines) verwenden.
+  // Das ist der Grund, wieso wir fÃ¼r die Datenverarbeitung eine reine StringList (FCSVLines) verwenden.
   Memo1.Lines.BeginUpdate;
   Memo1.Text := FCSVLines.Text;
   Memo1.Lines.EndUpdate;
@@ -266,11 +266,11 @@ var
   i: integer;
 resourcestring
   SSourceFileEmpty = 'Die Quelldatei ist leer.';
-  STextCharMissing = 'Sie müssen ein Texterkennungszeichen angeben!';
-  SDelimitermissing = 'Sie müssen ein Trennzeichen angeben!';
+  STextCharMissing = 'Sie mÃ¼ssen ein Texterkennungszeichen angeben!';
+  SDelimitermissing = 'Sie mÃ¼ssen ein Trennzeichen angeben!';
   SFieldNr = 'Feld %d';
 begin
-  // Quelldatei überprüfen. Texterkennungs- und Trennzeichen ermitteln
+  // Quelldatei Ã¼berprÃ¼fen. Texterkennungs- und Trennzeichen ermitteln
   if (FCSVLines.Count < 1) then
     raise Exception.Create(SSourceFileEmpty);
   if Length(eTexterkennung.Text) = 1 then
@@ -315,7 +315,7 @@ begin
       lbSrc.Items.Add(sFeldname);
     end;
 
-    // Maximal die ersten 50 Datensätze einlesen
+    // Maximal die ersten 50 DatensÃ¤tze einlesen
     iMaxLines := 50 + iLine;
     if (FCSVLines.Count < 50) then
       iMaxLines := FCSVLines.Count;
@@ -335,7 +335,7 @@ begin
     FreeAndNil(slBuffer);
   end;
 
-  // Jetzt noch die Spaltengrößen anpassen...
+  // Jetzt noch die SpaltengrÃ¶ÃŸen anpassen...
   for i := 0 to ListView1.Columns.Count - 1 do
   begin
     ListView1.Columns.Items[i].Width := -1;
@@ -362,7 +362,7 @@ begin
     // Datei einlesen
     LoadFile(eQuelldatei.Text);
 
-    // Versuchen, das Trennzeichen zu erkennen: Mit den gebräuchlichsten
+    // Versuchen, das Trennzeichen zu erkennen: Mit den gebrÃ¤uchlichsten
     // Trennzeichen durchprobieren, wenn's mehr als 1 Feld gibt . annehmen
     // Ansonsten das Komma als Standard belassen
     slBuffer := TStringList.Create;
@@ -394,14 +394,14 @@ begin
       FreeAndNil(slBuffer);
     end;
 
-    // Vorschau anpassen und ab ins nächste Fenster!
+    // Vorschau anpassen und ab ins nÃ¤chste Fenster!
     VorschauAktualisieren;
     Notebook1.PageIndex := 2;
     exit;
   end;
   if Notebook1.PageIndex = 2 then
   begin
-    // Felder der Zieltabelle durchgehen und in die ListBoxen einfügen
+    // Felder der Zieltabelle durchgehen und in die ListBoxen einfÃ¼gen
     lbDst.Items.Clear;
     for i := 0 to FDataSet.Fields.Count - 1 do
     begin
@@ -410,8 +410,8 @@ begin
 
     lbVerknuepfungen.Items.Clear;
 
-    // Versuchen, einfache Feldverknüpfungen selbst herzustellen
-    // Dazu werden Felder mit gleichem Namen verknüpft
+    // Versuchen, einfache FeldverknÃ¼pfungen selbst herzustellen
+    // Dazu werden Felder mit gleichem Namen verknÃ¼pft
     if not cbFeldnamenInErsterZeile.Checked then
     begin
       if lbSrc.Count = lbDst.Count then
@@ -491,7 +491,7 @@ end;
 procedure TDLG_Import.btnCancelClick(Sender: TObject);
 resourcestring
   SAreYouSureCancelImport =
-    'Die Daten wurden noch nicht vollständig eingelesen. Sind Sie sicher, dass Sie den Import abbrechen wollen?';
+    'Die Daten wurden noch nicht vollstÃ¤ndig eingelesen. Sind Sie sicher, dass Sie den Import abbrechen wollen?';
 begin
   if (FRunning) then
   begin
@@ -521,10 +521,10 @@ end;
 
 procedure TDLG_Import.btnAddClick(Sender: TObject);
 begin
-  // Benutzer hat im Fenster "Feldzuordnung" auf den Hinzufügen-Button geklickt
+  // Benutzer hat im Fenster "Feldzuordnung" auf den HinzufÃ¼gen-Button geklickt
   btnAdd.Enabled := false;
-  // Vorsicht: Diese Zeichenfolge [Tab].[Tab] muss darf nicht verändert werden.
-  // Wird sie verändert (z.B. den Punkt durch einen Pfeil ersetzen), dann muss
+  // Vorsicht: Diese Zeichenfolge [Tab].[Tab] muss darf nicht verÃ¤ndert werden.
+  // Wird sie verÃ¤ndert (z.B. den Punkt durch einen Pfeil ersetzen), dann muss
   // z.B. an 2 Stellen die Angabe "+3" zu "+4" gemacht werden.
   // (An diesen Stellen wird der Dest-Wert ausgelesen)
   lbVerknuepfungen.Items.Add(Trim(lbSrc.Items.Strings[lbSrc.ItemIndex]) + #9 +
@@ -582,11 +582,11 @@ var
 resourcestring
   SNoFieldsAssociated = 'Keine Felder zugeordnet.';
   SImportStarted = 'Import beginnt';
-  SEmptyLineSkipped = 'Leere Datenzeile wird übersprungen';
+  SEmptyLineSkipped = 'Leere Datenzeile wird Ã¼bersprungen';
   SError = 'Fehler';
   SSQL = 'SQL';
   SImportFinishedDDatasetsDErrors =
-    'Import abgeschlossen (%d Datensätze erzeugt, %d Fehler)';
+    'Import abgeschlossen (%d DatensÃ¤tze erzeugt, %d Fehler)';
   SImportFinished = 'Der Import wurde abgebrochen.';
   FieldD = 'Feld %d';
 begin

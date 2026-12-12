@@ -1,11 +1,11 @@
-unit hl.System.SingleInstance;
+ï»¿unit hl.System.SingleInstance;
 
 interface
 
 uses
   Forms, Windows, Messages;
 
-/// <summary>Sorgt dafür, dass die Anwendung nur einmal geöffnet ist, und holt die Anwendung andernfalls in den Vordergrund.</summary>
+/// <summary>Sorgt dafÃ¼r, dass die Anwendung nur einmal geÃ¶ffnet ist, und holt die Anwendung andernfalls in den Vordergrund.</summary>
 /// <remarks><b>WICHTIG!</b><br />
 /// 1. Diese Funktion muss aufgerufen werden, NACHDEM Application.Initialize, Application.MainFormOnTaskbar und Application.Title gesetzt wurden!<br />
 /// 2. Application.Titel muss gesetzt sein, und muss einzigartig sein.</remarks>
@@ -19,7 +19,7 @@ uses
 
 resourcestring
   StrInternerFehlerApp = 'Interner Fehler! Application.Title muss gesetzt se' +
-    'in, um HsSemaphoreCheck verwenden zu können!';
+    'in, um HsSemaphoreCheck verwenden zu kÃ¶nnen!';
   StrSIstBereitsAufD = '%s ist bereits auf diesem PC gestartet.';
   StrMandant = 'Mandant';
 
@@ -80,8 +80,8 @@ begin
     Unique_AppTitle));
   if GetLastError = ERROR_ALREADY_EXISTS then
   begin
-    // Wir ändern unseren Application.Title, damit wir uns nicht selbst finden.
-    // Dieser Titel soll aber trotzdem für den Benutzer sinnvoll erscheinen, da dieser Titel
+    // Wir Ã¤ndern unseren Application.Title, damit wir uns nicht selbst finden.
+    // Dieser Titel soll aber trotzdem fÃ¼r den Benutzer sinnvoll erscheinen, da dieser Titel
     // z.B. bei etwaigen ShowMessage() Fenstern oder in der Taskleiste erscheint.
     Application.Title := Unique_AppTitle + ' ';
 
@@ -100,21 +100,21 @@ begin
       // Die Anwendung in den Vordergrund bringen
       SetForegroundWindow(hWndAndereInstanz);
 
-      // Für HS-Info 2.0, weil der im Tray hockt und dann der obige Code nicht geht
-      // Achtung: Der Delphi 11 Debugger fängt die WindowsMessages ab!!!
+      // FÃ¼r HS-Info 2.0, weil der im Tray hockt und dann der obige Code nicht geht
+      // Achtung: Der Delphi 11 Debugger fÃ¤ngt die WindowsMessages ab!!!
       ThswmOpenApp.Send(CalculateCRC32File(ParamStr(0)));
     end
     else
     begin
       // Dies passiert, wenn das Fenster der anderen Anwendung NICHT gefunden wurde.
-      // Das sollte eigentlich nicht passieren, aber wir versuchen trotzdem, die Situation gekonnt zu überspielen.
+      // Das sollte eigentlich nicht passieren, aber wir versuchen trotzdem, die Situation gekonnt zu Ã¼berspielen.
       HsShowMessage(Format(StrSIstBereitsAufD, [Application.Title]));
     end;
 
-    // Uns selbst schließen
-{$REGION 'Bitdefender-Besänftigung'}
+    // Uns selbst schlieÃŸen
+{$REGION 'Bitdefender-BesÃ¤nftigung'}
     // Wir verwenden ein Dummy-Form, da Bitdefender bei der Verhaltensanalyse
-    // einen Virus vermutet, wenn die Anwendung sich schließt, ohne vorher
+    // einen Virus vermutet, wenn die Anwendung sich schlieÃŸt, ohne vorher
     // eine GUI ausgegeben zu haben.
     // Achtung: Das Dummy Form darf nicht Border=none und Size=1x1 haben, sonst
     // akzeptiert Bitdefender das nicht als "richtiges" Fenster...

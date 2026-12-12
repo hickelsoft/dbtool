@@ -1,4 +1,4 @@
-unit hl.System.Types;
+Ôªøunit hl.System.Types;
 
 interface
 
@@ -19,13 +19,13 @@ type
 
     // (DM intern, Ticket 29653, Punkt 2, Anrufliste und ggf. weitere Programmteile)
     // Dieser Dummy ist notwendig, um einen Compilerbug in Delphi 2007 zu umgehen.
-    // Es muss ein zweites Feld, egal welche Grˆﬂe oder an welcher Position,
+    // Es muss ein zweites Feld, egal welche Gr√∂√üe oder an welcher Position,
     // in den Record eingebracht werden, da sonst das Reference-Counting des Strings
-    // beim Kopieren des Records durch Zuweisung nicht erhˆht wird.
+    // beim Kopieren des Records durch Zuweisung nicht erh√∂ht wird.
     // Dies hat zur Folge, dass ein bereits freigegebener String nochmal freigegeben wird,
     // sodass dann hlStrings wie ein Weltmeister den Speicher korrumpiert.
-    // Die Speicherkorruption ist sogar so stark, dass sich CORA beim Schlieﬂen
-    // von einigen Formularen selbstst‰ndig beendet, ohne eine Meldung auszugeben!
+    // Die Speicherkorruption ist sogar so stark, dass sich CORA beim Schlie√üen
+    // von einigen Formularen selbstst√§ndig beendet, ohne eine Meldung auszugeben!
     // -- DM 17.03.2016
     dummy: byte;
   public
@@ -49,7 +49,7 @@ type
     function LeftPad(howMany: Integer; padChar: char): hlString;
     function RightPad(howMany: Integer; padChar: char): hlString;
 
-    /// <summary>F¸hrt die Copy Funktion durch</summary>
+    /// <summary>F√ºhrt die Copy Funktion durch</summary>
     /// <param name="offset">1-basierender Index im String</param>
     /// <param name="length">Wie lange soll der Ausgabestring sein?</param>
     /// <returns>Geschnittener String</returns>
@@ -123,8 +123,8 @@ type
     function toDouble: double;
     function toSQLString: string;
     function toString: string; overload;
-    function toString(gesamtl‰nge, nachkommastellen: Integer): string; overload;
-    function toString(gesamtl‰nge, nachkommastellen: Integer; fillchar: char)
+    function toString(gesamtl√§nge, nachkommastellen: Integer): string; overload;
+    function toString(gesamtl√§nge, nachkommastellen: Integer; fillchar: char)
       : string; overload;
     function CompareTo(d: double): TValueRelationship;
     function RundeToStelle(stelle: Integer): hlDecimal;
@@ -185,10 +185,10 @@ type
   strict private
     wert: TDateTime;
   public
-    /// <remarks>Das Ausgabeformat ist ohne geschweifte Klammern und groﬂ geschrieben</remarks>
+    /// <remarks>Das Ausgabeformat ist ohne geschweifte Klammern und gro√ü geschrieben</remarks>
     function toString: string;
 
-    /// <remarks>Das Ausgabeformat ist ohne geschweifte Klammern und groﬂ geschrieben</remarks>
+    /// <remarks>Das Ausgabeformat ist ohne geschweifte Klammern und gro√ü geschrieben</remarks>
     function toSQLString: string;
 
     function toDateTime: TDateTime;
@@ -213,16 +213,16 @@ type
 {$REGION 'Interface hlGUID'}
 
 type
-  /// <summary>Eine GUID (auch manchmal UUID genannt) ist eine zuf‰llig generierte 128-Bit Zahl, die als weltweit einzigartig angesehen wird, da eine Kollissionswahrscheinlichkeit gegen 0 l‰uft.</summary>
+  /// <summary>Eine GUID (auch manchmal UUID genannt) ist eine zuf√§llig generierte 128-Bit Zahl, die als weltweit einzigartig angesehen wird, da eine Kollissionswahrscheinlichkeit gegen 0 l√§uft.</summary>
   hlGUID = record
   strict private
     wert: TGUID;
   public
-    /// <remarks>Das Ausgabeformat ist ohne geschweifte Klammern und groﬂ geschrieben</remarks>
+    /// <remarks>Das Ausgabeformat ist ohne geschweifte Klammern und gro√ü geschrieben</remarks>
     function toString: string;
     function isEmpty: boolean;
 
-    /// <remarks>Das Ausgabeformat ist ohne geschweifte Klammern und groﬂ geschrieben</remarks>
+    /// <remarks>Das Ausgabeformat ist ohne geschweifte Klammern und gro√ü geschrieben</remarks>
     function toSQLString: string;
 
     class operator Implicit(const s: string): hlGUID;
@@ -235,10 +235,10 @@ type
     constructor Create(aWert: string); overload;
     constructor Create(aWert: TGUID); overload;
 
-    /// <summary>Generiert eine neue zuf‰llige GUID.</summary>
+    /// <summary>Generiert eine neue zuf√§llige GUID.</summary>
     constructor CreateNew(dummy: Integer);
 
-    /// <summary>Erstellt eine GUID, die mit Nullen gef¸llt ist. Es ist eine GUID_NULL bzw. Nil UUID IETF RFC 4122, Abschnitt 4.1.7. Siehe auch http://oid-info.com/get/2.25.0; Diese GUID ist f¸r Ausnahmen gedacht und unterliegt keinem Schema der Recommendation ITU-T X.667 | ISO/IEC 9834-8.</summary>
+    /// <summary>Erstellt eine GUID, die mit Nullen gef√ºllt ist. Es ist eine GUID_NULL bzw. Nil UUID IETF RFC 4122, Abschnitt 4.1.7. Siehe auch http://oid-info.com/get/2.25.0; Diese GUID ist f√ºr Ausnahmen gedacht und unterliegt keinem Schema der Recommendation ITU-T X.667 | ISO/IEC 9834-8.</summary>
     constructor CreateNull(dummy: Integer);
   end;
 {$ENDREGION}
@@ -250,8 +250,8 @@ uses
 
 resourcestring
   LNG_RANGE_ERROR =
-    'Zuzuweisender Wert liegt auﬂerhalb des g¸ltigen Wertebereichs';
-  LNG_CONV_ERROR = '"%s" ist kein g¸ltiger Boolean-String';
+    'Zuzuweisender Wert liegt au√üerhalb des g√ºltigen Wertebereichs';
+  LNG_CONV_ERROR = '"%s" ist kein g√ºltiger Boolean-String';
   StrWahr = 'Wahr';
   StrFalsch = 'Falsch';
 
@@ -383,12 +383,12 @@ begin
   result := hlDecimal.Create(wert, epsilon);
   multi := IntPower(10, stelle);
   result := round(result.wert * multi) / multi;
-  // Round() = Kaufm‰nnisches Runden
+  // Round() = Kaufm√§nnisches Runden
 end;
 
 class operator hlDecimal.Subtract(const Left, Right: hlDecimal): hlDecimal;
 begin
-  // TODO: (hier und bei anderen Vorkommen): Welches Epsilon soll gew‰hlt werden?
+  // TODO: (hier und bei anderen Vorkommen): Welches Epsilon soll gew√§hlt werden?
   result := hlDecimal.Create(Left.wert - Right.wert, 0);
 end;
 
@@ -397,9 +397,9 @@ begin
   result := wert;
 end;
 
-function hlDecimal.toString(gesamtl‰nge, nachkommastellen: Integer): string;
+function hlDecimal.toString(gesamtl√§nge, nachkommastellen: Integer): string;
 begin
-  result := Format('%*.*f', [gesamtl‰nge, nachkommastellen, wert])
+  result := Format('%*.*f', [gesamtl√§nge, nachkommastellen, wert])
 end;
 
 function hlDecimal.toSQLString: string;
@@ -408,10 +408,10 @@ begin
     [rfReplaceAll]);
 end;
 
-function hlDecimal.toString(gesamtl‰nge, nachkommastellen: Integer;
+function hlDecimal.toString(gesamtl√§nge, nachkommastellen: Integer;
   fillchar: char): string;
 begin
-  result := Format('%*.*f', [gesamtl‰nge, nachkommastellen, wert]);
+  result := Format('%*.*f', [gesamtl√§nge, nachkommastellen, wert]);
   result := StringReplace(result, ' ', fillchar, [rfReplaceAll]);
 end;
 
@@ -1018,7 +1018,7 @@ begin
   result := hlDateTime.Create(b);
 end;
 
-function hlDateTime.toSQLString: string; // Das gibt einen DATETIME Typ zur¸ck, das ist so gewollt!
+function hlDateTime.toSQLString: string; // Das gibt einen DATETIME Typ zur√ºck, das ist so gewollt!
 var
   datum: string;
   zeit: string;

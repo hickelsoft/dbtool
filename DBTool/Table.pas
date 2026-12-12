@@ -1,7 +1,7 @@
-unit Table;
+ï»¿unit Table;
 
 // TODO: "AutoInc" auch zeigen
-// TODO: "Decimal" statt "BCD" und bei Größe 19,5 zeigen
+// TODO: "Decimal" statt "BCD" und bei GrÃ¶ÃŸe 19,5 zeigen
 
 interface
 
@@ -280,7 +280,7 @@ begin
   inherited Create(Owner);
 
   // DM 06.02.2024 : Wir verwenden nun TAdoQuery, weil das schneller ist und es bei ADO dann auch case-sensitive gefiltert werden kann
-  // Dafür sind einige Workarounds und Hacks in C_Database.pas erforderlich, die durchgeführt wurden
+  // DafÃ¼r sind einige Workarounds und Hacks in C_Database.pas erforderlich, die durchgefÃ¼hrt wurden
   FVerwendeQueryAnstelleTable := true;
 
   FTableName := ATableName;
@@ -321,7 +321,7 @@ begin
     // Foreign keys finden
     ADbFrm.dbDatabase.GetForeignKeys(slForeignKeys, ATableName);
 
-    // In einer View das Löschen verbieten, weil das sehr gefährlich ist (wenn aus mehreren Tabellen gelöscht wird)
+    // In einer View das LÃ¶schen verbieten, weil das sehr gefÃ¤hrlich ist (wenn aus mehreren Tabellen gelÃ¶scht wird)
     if (ADbFrm.dbDatabase.KnownProductDb <> ptOther) and
       ((Copy(ATableName, 1, 3) = 'vw_') or (Copy(ATableName, 1, 5) = 'X_vw_'))
     then // do not localize
@@ -336,11 +336,14 @@ begin
     begin
       anItem := lvFields.Items.Add;
       anItem.Caption := aFieldDefs.Items[i].Name;
+
       anItem.SubItems.Add(IntToStr(i + 1));
+
       datenTyp := FieldTypeNames[aFieldDefs.Items[i].DataType];
       if datenTyp = 'Guid' then
         datenTyp := 'GUID'; // do not localize
       anItem.SubItems.Add(datenTyp);
+
       if aFieldDefs.Items[i].Precision > 0 then
         anItem.SubItems.Add(IntToStr(aFieldDefs.Items[i].Precision) + ',' +
           IntToStr(aFieldDefs.Items[i].Size))
@@ -350,7 +353,7 @@ begin
       if aTable is TCustomADODataSet then
       begin
         // Zumindest in ADO geht Null/NotNull Erkennung par tout nicht.
-        // Mit BetterAdoDataset ging es, aber das ist nicht mehr möglich mit Delphi 13
+        // Mit BetterAdoDataset ging es, aber das ist nicht mehr mÃ¶glich mit Delphi 13
         if AdoIsFieldNullable(TAdoDataSet(aTable).Connection, ATableName, aFieldDefs.Items[i].Name) then
           anItem.SubItems.Add('NULL') // do not localize
         else
@@ -494,7 +497,7 @@ procedure TMDI_Table.BtnClick(Sender: TObject);
     iPos: integer;
     sInhaltOhneStrings: string;
   begin
-    // Sicherstellen, dass der Anwender einen gültigen Filter eingegeben hat!
+    // Sicherstellen, dass der Anwender einen gÃ¼ltigen Filter eingegeben hat!
     // Denn wir verwenden ggf. eine TAdoQuery anstelle TAdoTable, da ADO keine FilterOptions erlaubt und wir aber Filter case-sensitive haben wollen!
 
     bQuote := false;
@@ -532,14 +535,14 @@ procedure TMDI_Table.BtnClick(Sender: TObject);
 var
   i: integer;
 resourcestring
-  SFilterInvalid = 'Filter hat einen ungültigen Aufbau';
+  SFilterInvalid = 'Filter hat einen ungÃ¼ltigen Aufbau';
 begin
   if FInitialized then
   begin
     // Felder-Ansicht verlassen: Sichtbare Felder im Grid anpassen
     if Notebook1.ActivePage = 'Tag'+IntToStr(LbSpeedButton6.Tag) { Felder } then
     begin
-      // Das MUSS über FieldByName laufen! Vielleicht hat der Benutzer die Reihenfolge der Felder ja geändert...
+      // Das MUSS Ã¼ber FieldByName laufen! Vielleicht hat der Benutzer die Reihenfolge der Felder ja geÃ¤ndert...
       for i := 0 to lvFields.Items.Count - 1 do
       begin
         dsData.Dataset.Fields.FieldByName(lvFields.Items.Item[i].Caption)
@@ -572,7 +575,7 @@ begin
     end;
   end;
 
-  // Jetzt auf Index-Seite? Indexes müssen geladen sein!
+  // Jetzt auf Index-Seite? Indexes mÃ¼ssen geladen sein!
   if (Notebook1.ActivePage = 'Tag'+IntToStr(LbSpeedButton7.Tag) { Indizes } ) then
   begin
     CreateIndexInfo
@@ -647,10 +650,10 @@ end;
 
 procedure TMDI_Table.dsDataDataChange(Sender: TObject; Field: TField);
 resourcestring
-  SRowCountD = 'Datensätze: %.0n';
+  SRowCountD = 'DatensÃ¤tze: %.0n';
 begin
   // TStatusBar hat einen Bug: Wenn man ein neues MDI-Fenster aufmacht, dann
-  // verschwindet der SimpleText für immer.
+  // verschwindet der SimpleText fÃ¼r immer.
   QueryStatusPanel.Caption := '  ' + Format(SRowCountD,
     [TDataSource(Sender).Dataset.RecordCount / 1.0]);
 end;
@@ -675,7 +678,7 @@ resourcestring
   SMultipleRowsWithComments = 'Mehrzeilig mit Kommentaren?';
   SCopiedInClipboard = 'In Zwischenablage kopiert';
 begin
-  // TODO: "AutoInc" nicht einfügen
+  // TODO: "AutoInc" nicht einfÃ¼gen
 
   res := MessageDlg(SMultipleRowsWithComments, mtConfirmation,
     mbYesNoCancel, 0);
@@ -702,7 +705,7 @@ begin
       if (typ = 'DateTime') or (typ = 'String') then // do not localize
         s2 := s2 + ''''''
       else
-        s2 := s2 + '0'; // TODO: weitere Typen unterstützen
+        s2 := s2 + '0'; // TODO: weitere Typen unterstÃ¼tzen
 
       if res = mrYes then
       begin
@@ -742,7 +745,7 @@ resourcestring
   SMultipleRowsWithComments2 = 'Mehrzeilig mit Kommentaren?';
   SCopiedInClipboard = 'In Zwischenablage kopiert';
 begin
-  // TODO: "AutoInc" nicht einfügen
+  // TODO: "AutoInc" nicht einfÃ¼gen
 
   res := MessageDlg(SMultipleRowsWithComments2, mtConfirmation,
     mbYesNoCancel, 0);
@@ -769,7 +772,7 @@ begin
     else if (typ = 'DateTime') or (typ = 'String') then // do not localize
       s2 := s2 + ''''''
     else
-      s2 := s2 + '0'; // TODO: weitere Typen unterstützen
+      s2 := s2 + '0'; // TODO: weitere Typen unterstÃ¼tzen
 
     if res = mrYes then
     begin
@@ -1164,10 +1167,17 @@ begin
   allUpper := true;
   for i := 1 to Length(s) do
   begin
+    {$IFDEF UNICODE}
     if CharInSet(s[i], ['a' .. 'z']) then
       allUpper := false;
     if CharInSet(s[i], ['A' .. 'Z']) then
       allLower := false;
+    {$ELSE}
+    if s[i] in ['a' .. 'z'] then
+      allUpper := false;
+    if s[i] in ['A' .. 'Z'] then
+      allLower := false;
+    {$ENDIF}
   end;
 
   if allLower = allUpper then
@@ -1272,7 +1282,7 @@ end;
 
 procedure TMDI_Table.Datenstzezhlen1Click(Sender: TObject);
 resourcestring
-  SRowCount = 'Anzahl Datensätze';
+  SRowCount = 'Anzahl DatensÃ¤tze';
 begin
   ShowSqlFunction('COUNT(*)', SRowCount); // do not localize
 end;
@@ -1286,9 +1296,9 @@ var
   sSQL: string;
   sFilter: string;
 resourcestring
-  SLongestValue = 'Längster Wert: "%s" (%d Zeichen)';
+  SLongestValue = 'LÃ¤ngster Wert: "%s" (%d Zeichen)';
   SLongestValueCannotBeDetermined =
-    'Längster Wert kann nicht ermittelt werden. Fehlermeldung des Servers: "%s"';
+    'LÃ¤ngster Wert kann nicht ermittelt werden. Fehlermeldung des Servers: "%s"';
 begin
   sSQL := 'SELECT ' + frmDatabase.dbDatabase.SQL_Escape_FieldName
     (dbgTable.GetActiveField.FieldName) + ' FROM ' +
@@ -1366,7 +1376,7 @@ begin
   end;
   if (Key = VK_ESCAPE) and (not Assigned(dbgTable.DataSource.Dataset) or
     not(dbgTable.DataSource.Dataset.State in [dsEdit, dsInsert]))
-  // TODO: Wenn man im Eingabemodus von einem Darumsfeld ist, dann wird ESC trotzdem dazu führen, dass man rausfliegt. InplaceEditor ist bei DateTime-Edit nicht gesetzt
+  // TODO: Wenn man im Eingabemodus von einem Darumsfeld ist, dann wird ESC trotzdem dazu fÃ¼hren, dass man rausfliegt. InplaceEditor ist bei DateTime-Edit nicht gesetzt
     and not(Assigned(dbgTable.InplaceEditor) and
     dbgTable.InplaceEditor.ClassNameIs('TwwInplaceEdit') and
     dbgTable.InplaceEditor.Visible) // do not localize
@@ -1411,9 +1421,9 @@ var
   sFilter: string;
   tmp: string;
 resourcestring
-  SShortestNonEmptyValue = 'Kürzester nicht leerer Wert: "%s" (%d Zeichen)';
+  SShortestNonEmptyValue = 'KÃ¼rzester nicht leerer Wert: "%s" (%d Zeichen)';
   SShortestValueCannotBeDetermined =
-    'Kürzester Wert kann nicht ermittelt werden. Fehlermeldung des Servers: "%s"';
+    'KÃ¼rzester Wert kann nicht ermittelt werden. Fehlermeldung des Servers: "%s"';
 begin
   sSQL := 'SELECT ' + frmDatabase.dbDatabase.SQL_Escape_FieldName
     (dbgTable.GetActiveField.FieldName) + ' FROM ' +
@@ -1657,8 +1667,8 @@ end;
 
 procedure TMDI_Table.FindDialog1Close(Sender: TObject);
 begin
-  // Workaround für seltsamen Fehler, nämlich wird beim schließen des Suchen-Dialogs
-  // eine Anwendung aus dem Hintergrund vorgeholt, nämlich wenn MainFormOnTaskBar=true
+  // Workaround fÃ¼r seltsamen Fehler, nÃ¤mlich wird beim schlieÃŸen des Suchen-Dialogs
+  // eine Anwendung aus dem Hintergrund vorgeholt, nÃ¤mlich wenn MainFormOnTaskBar=true
   // Die ganzen Tipps im Internet mit Popupmode usw. klappen nicht...
   SetForegroundWindow(Application.Handle);
 end;

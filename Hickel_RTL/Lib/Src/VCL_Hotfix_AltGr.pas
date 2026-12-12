@@ -1,10 +1,10 @@
-unit VCL_Hotfix_AltGr;
+ï»¿unit VCL_Hotfix_AltGr;
 
-// IsAltGRPressed stürzt bei Delphi 2007 ab,
+// IsAltGRPressed stÃ¼rzt bei Delphi 2007 ab,
 // wenn ein Tastaturtreiber von Parallels Desktop (Apple VM)
-// installiert ist und man die Shift-Taste drückt. (HS Ticket 52189)
+// installiert ist und man die Shift-Taste drÃ¼ckt. (HS Ticket 52189)
 // Dieser Hotfix patched die Funktion, in dem sie mit der Funktion
-// aus Delphi 12.3 überschrieben wird
+// aus Delphi 12.3 Ã¼berschrieben wird
 
 interface
 
@@ -16,10 +16,10 @@ implementation
 uses
   Menus, Windows, Registry, SysUtils;
 
-// Der folgende Code kommt von Delphi 12.3, mit folgenden Änderungen
+// Der folgende Code kommt von Delphi 12.3, mit folgenden Ã„nderungen
 // - Umbenannt zu IsAltGRPressed_New
-// - IsWow64 geändert
-// - $ENDIF -> $IFEND (alte Delphi Kompatiblität)
+// - IsWow64 geÃ¤ndert
+// - $ENDIF -> $IFEND (alte Delphi KompatiblitÃ¤t)
 // - .Free -> FreeAndNil()
 
 resourcestring

@@ -1,4 +1,4 @@
-unit hl.Utils.Bank;
+ï»¿unit hl.Utils.Bank;
 
 interface
 
@@ -116,7 +116,7 @@ class function ThlBankUtils.CheckIBAN(iban: string): Boolean;
 begin
   iban := StringReplace(iban, ' ', '', [rfReplaceAll]);
 
-  // TODO: Länge in Zukunft auch prüfen... (siehe Wikipedia)
+  // TODO: LÃ¤nge in Zukunft auch prÃ¼fen... (siehe Wikipedia)
 
   if CalculateDigits(iban) = 1 then
     Result := True
@@ -131,7 +131,7 @@ var
 begin
   Val(kto, v, ec);
   Result := (ec = 0) and (v > -1);
-  // ec=0 heißt, dass es ein gültiger Integer ist
+  // ec=0 heiÃŸt, dass es ein gÃ¼ltiger Integer ist
 end;
 
 class function ThlBankUtils.CreateGermanIBAN(KontoNr, blz: String): String;
@@ -165,7 +165,7 @@ end;
 
 class function ThlBankUtils.FormatIBAN(iban: string): string;
 begin
-  Result := ThlUtils.InBlöckeAufspalten(iban, 4);
+  Result := ThlUtils.InBlÃ¶ckeAufspalten(iban, 4);
 end;
 
 class function ThlBankUtils.KontoNummerAusIBAN(iban: string): string;

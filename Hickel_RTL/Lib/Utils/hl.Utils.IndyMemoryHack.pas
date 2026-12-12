@@ -1,4 +1,4 @@
-unit hl.Utils.IndyMemoryHack;
+﻿unit hl.Utils.IndyMemoryHack;
 
 { .$DEFINE UseFastMM4 }
 
@@ -28,7 +28,7 @@ begin
   bak := DebugHook;
   DebugHook := 0; // AccessViolation nicht zeigen
   try
-    // Wir m�ssen das Symbol GStackCriticalSection in IdStack.pas finden.
+    // Wir müssen das Symbol GStackCriticalSection in IdStack.pas finden.
     // Leider ist es im implementation-Abschnitt versteckt.
     // Deshalb suchen wir die Adresse mit diesem ekelhaften Hack.
 

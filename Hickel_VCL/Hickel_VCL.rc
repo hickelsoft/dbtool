@@ -18,6 +18,13 @@
 #define VER_DBG 0
 #endif
 
+// Make VCL compatible with Win32 and Win64
+
+PLATFORMTARGETS RCDATA
+BEGIN
+    0x03, 0x00
+END
+
 // ------- version info -------------------------------------------------------
 
 // Wir machen die Versionsinfo selbst, weil

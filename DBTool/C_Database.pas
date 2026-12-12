@@ -1,4 +1,4 @@
-unit C_Database;
+ï»¿unit C_Database;
 
 {$INCLUDE 'Globals.inc'}
 
@@ -135,11 +135,11 @@ type
   end;
 
 resourcestring
-  SExecuteStoredProcedureWith_ = 'Ausführen der Stored Procedure mittels';
+  SExecuteStoredProcedureWith_ = 'AusfÃ¼hren der Stored Procedure mittels';
   STriggerActived = 'Trigger ist aktiviert';
   STriggerDeactived = 'Trigger ist DEAKTIVIERT!';
-  SEnterFieldDescription = 'Bitte eine Beschreibung für das Feld eingeben';
-  SEnterTableDescription = 'Bitte eine Beschreibung für die Tabelle eingeben';
+  SEnterFieldDescription = 'Bitte eine Beschreibung fÃ¼r das Feld eingeben';
+  SEnterTableDescription = 'Bitte eine Beschreibung fÃ¼r die Tabelle eingeben';
 
 implementation
 
@@ -252,12 +252,12 @@ resourcestring
   SAccessProviderLoadError =
     'Access DB Provider konnte nicht geladen werden: %s';
   SUnknownDatabaseType = 'Unbekannter Datenbanktyp: %s';
-  SDatabaseCouldNotBeOpened = 'Die Datenbank konnte nicht geöffnet werden: %s';
+  SDatabaseCouldNotBeOpened = 'Die Datenbank konnte nicht geÃ¶ffnet werden: %s';
   SNoAceOleDbProviderRegistered = 'Kein ACE OLEDB Provider registriert!';
   SIbError = 'InterBase-Fehler';
   SFbError = 'Firebird-Fehler';
 {$IFDEF WIN64}
-  SBdeNotSupportedOnX64 = 'Lokale BDE-Datenbanken können nur mit der 32-Bit Version von DBTool geöffnet werden.';
+  SBdeNotSupportedOnX64 = 'Lokale BDE-Datenbanken kÃ¶nnen nur mit der 32-Bit Version von DBTool geÃ¶ffnet werden.';
 {$ENDIF}
 begin
   inherited Create;
@@ -359,12 +359,12 @@ begin
           begin
             // NT Auth probieren
             DB_ADO.ConnectionString := connStrPrefix + Copy(DatabaseName, Length('_SQLSRV:') + 1) + ';Application Name=' + ExtractFileName(ParamStr(0)); // do not localize
-            {$REGION 'Workaround SQL Fehler "Die zu überprüfende Nachricht ist nicht in Folge"'}
+            {$REGION 'Workaround SQL Fehler "Die zu Ã¼berprÃ¼fende Nachricht ist nicht in Folge"'}
             (*
-            SQL Server Meldung "SQL Server Network Interfaces: Die zu überprüfende Nachricht ist nicht in Folge"
+            SQL Server Meldung "SQL Server Network Interfaces: Die zu Ã¼berprÃ¼fende Nachricht ist nicht in Folge"
             kommt, wenn man NT-Authentifizierung auf "127.0.0.1,49010" bei MSOLEDBSQL und MSOLEDBSQL19 macht.
-            SQLOLEDB hingegen würde unendlich lange warten.
-            Lösung:
+            SQLOLEDB hingegen wÃ¼rde unendlich lange warten.
+            LÃ¶sung:
             - SQL-User-Authentifizierung anstelle NT-Authentifizierung verwenden
             oder:
             - "Localhost,49010" oder "::1,49010" oder "NameDesComputers,49010" verwenden
@@ -386,12 +386,12 @@ begin
            ContainsText(DB_ADO.ConnectionString, 'Integrated Security=Yes') or
            ContainsText(DB_ADO.ConnectionString, 'Integrated Security=True') then
         begin
-          {$REGION 'Workaround SQL Fehler "Die zu überprüfende Nachricht ist nicht in Folge"'}
+          {$REGION 'Workaround SQL Fehler "Die zu Ã¼berprÃ¼fende Nachricht ist nicht in Folge"'}
           (*
-          SQL Server Meldung "SQL Server Network Interfaces: Die zu überprüfende Nachricht ist nicht in Folge"
+          SQL Server Meldung "SQL Server Network Interfaces: Die zu Ã¼berprÃ¼fende Nachricht ist nicht in Folge"
           kommt, wenn man NT-Authentifizierung auf "127.0.0.1,49010" bei MSOLEDBSQL und MSOLEDBSQL19 macht.
-          SQLOLEDB hingegen würde unendlich lange warten.
-          Lösung:
+          SQLOLEDB hingegen wÃ¼rde unendlich lange warten.
+          LÃ¶sung:
           - SQL-User-Authentifizierung anstelle NT-Authentifizierung verwenden
           oder:
           - "Localhost,49010" oder "::1,49010" oder "NameDesComputers,49010" verwenden
@@ -495,7 +495,7 @@ begin
             aDlg := TDLG_IbDatabaseName.Create(nil);
             try
               aDlg.Caption := SIbError;
-              // Combobox füllen...
+              // Combobox fÃ¼llen...
               aReg := TRegIniFile.Create(ConfigRegKey);
               try
                 aDlg.Edit1.Items.CommaText :=
@@ -615,7 +615,7 @@ begin
             aDlg := TDLG_IbDatabaseName.Create(nil);
             try
               aDlg.Caption := SFbError;
-              // Combobox füllen...
+              // Combobox fÃ¼llen...
               aReg := TRegIniFile.Create(ConfigRegKey);
               try
                 aDlg.Edit1.Items.CommaText :=
@@ -689,7 +689,7 @@ begin
   else if sExt = '.ACCDB' then // Moderne Access Datenbank // do not localize
   begin
     {$REGION 'Access Datenbank via ADO / ACE OLE DB'}
-    // Versuche einen geeigneten Provider zu finden. Bevorzuge den mit der höchsten Version
+    // Versuche einen geeigneten Provider zu finden. Bevorzuge den mit der hÃ¶chsten Version
     accDbSuccessful := false;
     accDbLastError := SNoAceOleDbProviderRegistered;
     reg := TRegistry.Create;
@@ -735,7 +735,7 @@ begin
     end;
     {$ENDREGION}
   end
-  // TODO: Repro. Die Meldung kam plötzlich, nachdem man erfolgreich eine CSV exportiert hat... Können wir nicht mehr nachstellen.
+  // TODO: Repro. Die Meldung kam plÃ¶tzlich, nachdem man erfolgreich eine CSV exportiert hat... KÃ¶nnen wir nicht mehr nachstellen.
   else
     raise Exception.CreateFmt('(TDbToolDatabase.Create) ' +
       SUnknownDatabaseType, [DatabaseName]);
@@ -750,10 +750,10 @@ var
   catalog: Variant;
 resourcestring
   SLocalCreateDatabaseNotPossible =
-    'Local File Create Database nicht unterstützt';
+    'Local File Create Database nicht unterstÃ¼tzt';
   SInterbaseNotPossible =
-    'InterBase-Datenbanken können aufgrund von Einschränkungen der InterBase-API (noch) nicht erstellt werden.';
-  SFirebirdNotPossible = 'Firebird-Datenbanken können derzeit nicht erstellt werden';
+    'InterBase-Datenbanken kÃ¶nnen aufgrund von EinschrÃ¤nkungen der InterBase-API (noch) nicht erstellt werden.';
+  SFirebirdNotPossible = 'Firebird-Datenbanken kÃ¶nnen derzeit nicht erstellt werden';
   SJetServerNameNotAllowed = 'Servername in JET CreateDatabase nicht erlaubt';
   SInterbaseServerNameNotAllowed =
     'Servername in Interbase CreateDatabase nicht erlaubt';
@@ -769,7 +769,7 @@ begin
     raise Exception.Create(SInterbaseNotPossible);
     {
       if sServer <> '' then raise Exception.Create(SInterbaseServerNameNotAllowed); // should not happen
-      //VORSICHT: Dann läuft's nicht mehr ohne die GDS-Datei, oder?
+      //VORSICHT: Dann lÃ¤uft's nicht mehr ohne die GDS-Datei, oder?
       long __stdcall isc_dsql_execute_immediate (long*, void**, void**, unsigned short, char*, unsigned short, void*);
       long __stdcall isc_commit_transaction(long*, void**);
       long __stdcall isc_detach_database(long*, void**);
@@ -831,7 +831,7 @@ begin
   begin
     try
       // Workaround for Problem:  Open DB, Close DB, sp_who2 entry stays and DB cannot be deleted. KeepConnection=False does not help.
-      // "select 1" ist dafür da, damit man den Fehler "Erhält keine Ereignismenge" bekommt und das den Debugger stört
+      // "select 1" ist dafÃ¼r da, damit man den Fehler "ErhÃ¤lt keine Ereignismenge" bekommt und das den Debugger stÃ¶rt
       if FConnWasOk then
         Query('use master; select 1').Free; // do not localize
     except
@@ -1170,7 +1170,7 @@ function TDbToolDatabase.GetStoredProcedureDefinition(procedureName: string): st
     begin
       if result <> '' then
         result := result + ', ';
-      // Group[1] enthält den Parameternamen ohne @
+      // Group[1] enthÃ¤lt den Parameternamen ohne @
       result := result + Format('@%s=xxx', [M.Groups[1].Value]);
     end;
   end;
@@ -1364,7 +1364,7 @@ var
   begin
     T := Trim(UpperCase(S));
 
-    // primitive aber robuste Lösung
+    // primitive aber robuste LÃ¶sung
     Result :=
       StartsText('SELECT', T) or
       StartsText('WITH', T) or
@@ -1873,7 +1873,7 @@ begin
         adoReturn.TableName := SQL_Escape_TableName(aTableName);
         //adoReturn.Open;
 
-        // IndexDefs manuell aus Schema befüllen
+        // IndexDefs manuell aus Schema befÃ¼llen
         adoReturn.IndexDefs.Clear;
         rsSchema := TADODataSet.Create(nil);
         try
@@ -2265,9 +2265,9 @@ end;
 procedure TDbToolDatabase.BeforeDelete(DataSet: TDataSet);
 resourcestring
   SViewDeleteWarningCora =
-    'STOPP! Eine View kann eine JOIN-Abfrage beinhalten. Ein Löschen ist deswegen zu gefährlich und wird daher verboten.';
+    'STOPP! Eine View kann eine JOIN-Abfrage beinhalten. Ein LÃ¶schen ist deswegen zu gefÃ¤hrlich und wird daher verboten.';
   SJoinDeleteWarningGeneral =
-    'STOPP! Ein Löschen aus einer JOIN-Abfrage löscht die Vorkommen auf ALLEN verbundenen Tabellen. Dieser Vorgang ist zu gefährlich und wird daher verboten.';
+    'STOPP! Ein LÃ¶schen aus einer JOIN-Abfrage lÃ¶scht die Vorkommen auf ALLEN verbundenen Tabellen. Dieser Vorgang ist zu gefÃ¤hrlich und wird daher verboten.';
 
 
   procedure _CheckSql(Sql: string);
@@ -2397,9 +2397,9 @@ var
   sFieldType: string;
 resourcestring
   SFieldTypeNotSupportedCopy =
-    'Feldtyp "%s" ist nicht implementiert und wird beim Kopieren von Tabellen nicht unterstützt!';
+    'Feldtyp "%s" ist nicht implementiert und wird beim Kopieren von Tabellen nicht unterstÃ¼tzt!';
 begin
-  // TODO: Diese Liste ist ggf. unvollständig und für Nicht-SQL-Server ggf. auch falsch!!
+  // TODO: Diese Liste ist ggf. unvollstÃ¤ndig und fÃ¼r Nicht-SQL-Server ggf. auch falsch!!
 
   case FieldType of
 
@@ -2523,13 +2523,13 @@ end;
 (*
   function TDbToolDatabase.UmlauteRaus(Sql: String): String;
   begin
-  Sql := StringReplace(Sql, 'ä', 'ae', [rfReplaceAll]);
-  Sql := StringReplace(Sql, 'Ä', 'AE', [rfReplaceAll]);
-  Sql := StringReplace(Sql, 'ö', 'oe', [rfReplaceAll]);
-  Sql := StringReplace(Sql, 'Ö', 'OE', [rfReplaceAll]);
-  Sql := StringReplace(Sql, 'ü', 'ue', [rfReplaceAll]);
-  Sql := StringReplace(Sql, 'Ü', 'UE', [rfReplaceAll]);
-  Sql := StringReplace(Sql, 'ß', 'ss', [rfReplaceAll]);
+  Sql := StringReplace(Sql, 'Ã¤', 'ae', [rfReplaceAll]);
+  Sql := StringReplace(Sql, 'Ã„', 'AE', [rfReplaceAll]);
+  Sql := StringReplace(Sql, 'Ã¶', 'oe', [rfReplaceAll]);
+  Sql := StringReplace(Sql, 'Ã–', 'OE', [rfReplaceAll]);
+  Sql := StringReplace(Sql, 'Ã¼', 'ue', [rfReplaceAll]);
+  Sql := StringReplace(Sql, 'Ãœ', 'UE', [rfReplaceAll]);
+  Sql := StringReplace(Sql, 'ÃŸ', 'ss', [rfReplaceAll]);
   result := Sql;
   end;
 *)
@@ -2537,9 +2537,9 @@ end;
 procedure TDbToolDatabase.RenameTable(oldName, newName: string);
 resourcestring
   SNoRenamingInDbMs =
-    'Tabellen können mit diesem Datenbanksystem per SQL-Befehl nicht umbenannt werden.';
+    'Tabellen kÃ¶nnen mit diesem Datenbanksystem per SQL-Befehl nicht umbenannt werden.';
 begin
-  // TODO: Für alle unterstützten DBMS implementieren
+  // TODO: FÃ¼r alle unterstÃ¼tzten DBMS implementieren
   // Beispiele gibt es in C:\Program Files (x86)\Common Files\CodeGear Shared\Data
   case FDatabaseType of
     dtAccess:
@@ -2572,7 +2572,7 @@ end;
 
 procedure TDbToolDatabase.RenameStoredProcedure(oldName, newName: string);
 resourcestring
-  SNotImplementedForThisDBMS = 'Nicht für dieses DBMS implementiert';
+  SNotImplementedForThisDBMS = 'Nicht fÃ¼r dieses DBMS implementiert';
 begin
   case FDatabaseType of
     dtSqlServer:
@@ -2641,9 +2641,9 @@ var
   end;
 
 resourcestring
-  SCloudNotDeleteS = 'Konnte %s nicht löschen';
+  SCloudNotDeleteS = 'Konnte %s nicht lÃ¶schen';
 begin
-  // TODO: Für alle unterstützten DBMS implementieren
+  // TODO: FÃ¼r alle unterstÃ¼tzten DBMS implementieren
   // Beispiele gibt es in C:\Program Files (x86)\Common Files\CodeGear Shared\Data
   errorCount := 0;
   if ViewDetectionImplemented then
@@ -2926,7 +2926,7 @@ begin
 
         if KnownProductDb <> ptOther then
         begin
-          // Hack für alte CORAplus Trigger, bei denen kein CRLF vorhanden ist
+          // Hack fÃ¼r alte CORAplus Trigger, bei denen kein CRLF vorhanden ist
           for i := 0 to sl.Count - 1 do
           begin
             if CountOccurences(#13#10, sl.Values[sl.KeyNames[i]]) <= 1 then
@@ -2988,7 +2988,7 @@ resourcestring
 begin
   bOK := true;
 
-  // TODO: Soltle man UmlauteRaus verwenden, wenn die Zieldatenbank keine Umlaute kann? z.B. SQL Server nach Paradox o.ä.?
+  // TODO: Soltle man UmlauteRaus verwenden, wenn die Zieldatenbank keine Umlaute kann? z.B. SQL Server nach Paradox o.Ã¤.?
   sMyTable := { UmlauteRaus } (StringReplace(StringReplace(sTable, '.dbf', '',
     [rfReplaceAll, rfIgnoreCase]), '.db', '', [rfReplaceAll, rfIgnoreCase]));
   // do not localize
@@ -3069,7 +3069,7 @@ begin
     pd1.Open;
 
     try
-      // Prüfen: Ist die Tabelle in der Zieldatenbank schon vorhanden?
+      // PrÃ¼fen: Ist die Tabelle in der Zieldatenbank schon vorhanden?
       slMyTables := TStringList.Create;
       try
         GetTableNames(slMyTables);
@@ -3124,7 +3124,7 @@ begin
           begin
             aIndexDefs := dbSource.GetIndexDefs(dsSource);
 
-            // Primärindex...
+            // PrimÃ¤rindex...
             if Assigned(aIndexDefs) and (aIndexDefs.Count > 0) then
             begin
               for i := 0 to aIndexDefs.Count - 1 do
@@ -3142,7 +3142,7 @@ begin
             sCreate := sCreate + ');';
             ExecSql( { UmlauteRaus } (sCreate));
 
-            // Sekundärindizes...
+            // SekundÃ¤rindizes...
             if Assigned(aIndexDefs) then
             begin
               for i := 1 to aIndexDefs.Count - 1 do
@@ -3153,7 +3153,11 @@ begin
                     [rfReplaceAll]);
                   for j := 1 to Length(sTmp) do
                   begin
+                    {$IFDEF UNICODE}
                     if CharInset(sTmp[j], ['a' .. 'z', 'A' .. 'Z', '_']) then
+                    {$ELSE}
+                    if sTmp[j] in ['a' .. 'z', 'A' .. 'Z', '_'] then
+                    {$ENDIF}
                       sFields := sFields + sTmp[j];
                   end;
 
@@ -3162,7 +3166,7 @@ begin
                   else
                     sUnique := '';
 
-                  // SQL Server: Indexname max. Länge 128 (wird geknackt bei BELEGEWABASIS...).
+                  // SQL Server: Indexname max. LÃ¤nge 128 (wird geknackt bei BELEGEWABASIS...).
                   // TODO: Warum nicht den gleichen Index-Namen verwenden wie in der Quelldatenbank?
                   sCreate := 'CREATE ' + sUnique + 'INDEX I' +
                     UpperCase(Copy(sFields, 1, 127)) + ' ON ' +
@@ -3182,7 +3186,7 @@ begin
 
       if (bOK) then
       begin
-        // So, die Zieltabelle ist angelegt. Jetzt rein mit den Datensätzen!
+        // So, die Zieltabelle ist angelegt. Jetzt rein mit den DatensÃ¤tzen!
         dsSource := dbSource.Query('SELECT * FROM ' +
           SQL_Escape_TableName(sTable) + ';');
         // nicht freigeben! // do not localize
@@ -3191,7 +3195,7 @@ begin
         pd1.ShowStopButton := true;
         dsDest := GetTable(sMyTable);
         try
-          // Feldindizes in Array schreiben für mehr Geschwindigkeit
+          // Feldindizes in Array schreiben fÃ¼r mehr Geschwindigkeit
           iFieldCount := 0;
 
           SetLength(aiFeldIndizes, dsSource.Fields.Count);
@@ -3308,7 +3312,7 @@ begin
 
       if not bOK then
       begin
-        // TODO: Eventuell fragen, ob man mergen möchte
+        // TODO: Eventuell fragen, ob man mergen mÃ¶chte
         Application.MessageBox(PChar(Format(SCouldNotCopyTable, [sTable])),
           PChar(Application.Title), MB_ICONEXCLAMATION + MB_OK);
       end;
@@ -3387,7 +3391,7 @@ function TDbToolDatabase.CheckDatabaseSecurityPassword: boolean;
 
 resourcestring
   SDbPasswordQueryCaption = 'Passwortabfrage';
-  SDbPasswordQueryText = 'Für diese Datenbank ist ein Passwort erforderlich';
+  SDbPasswordQueryText = 'FÃ¼r diese Datenbank ist ein Passwort erforderlich';
 
 type
   TAcceptDbPasswords = set of (apHickelEmployee, apHickelPC, apCmDbAdmin);
@@ -3441,7 +3445,7 @@ type
 
     while true do
     begin
-      // Das "#0" sorgt dafür, dass es ein Passwort-Eingabefeld ist!
+      // Das "#0" sorgt dafÃ¼r, dass es ein Passwort-Eingabefeld ist!
       s := '';
       if not InputQuery(SDbPasswordQueryCaption, #0 + SDbPasswordQueryText, s) then
       begin

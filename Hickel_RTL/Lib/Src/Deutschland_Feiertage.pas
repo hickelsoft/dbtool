@@ -1,15 +1,15 @@
-unit Deutschland_Feiertage;
+ï»¿unit Deutschland_Feiertage;
 
 // Basierend auf:
 // https://www.swissdelphicenter.ch/de/showcode.php?id=1278
 // Angepasst durch Daniel Marschall, ViaThinkSoft,
-// um alle Bundesländer korrekt zu behandeln
+// um alle BundeslÃ¤nder korrekt zu behandeln
 // Aktuelle Version unter https://www.viathinksoft.de/codelib/207
 // Version: 14.08.2023
 
 // Hinweise:
 // - Diese Unit arbeitet mit Jahreszahlen nach 1584
-// - Die Verwendung dieses Codes erfolgt unter Ausschluss jeglicher Gewährleistung!
+// - Die Verwendung dieses Codes erfolgt unter Ausschluss jeglicher GewÃ¤hrleistung!
 // Es kann einige wenige Gemeinden oder Ortsteile geben, bei denen Feiertage anders behandelt werden
 
 interface
@@ -33,13 +33,13 @@ implementation
 uses
   DateUtils;
 
-{$REGION 'Bundesländer'}
-// Wie wurden die Bundesländer extrahiert?
+{$REGION 'BundeslÃ¤nder'}
+// Wie wurden die BundeslÃ¤nder extrahiert?
 // 1. Spalten von https://cebus.net/de/plz-bundesland.htm in Plaintext-Datei kopiert
 // 2. Whitespace mit Tab ersetzen, mit TextPad RegEx:
 // Suche:   " "
 // Ersetze: "\t"
-// 3. In Excel einfügen
+// 3. In Excel einfÃ¼gen
 // 4. In Excel sortieren nach Name (Spalte 2), Markierung erweitern
 // 5. PLZ-Range (erste Spalte) aus Excel in TextPad kopieren
 // 6. Delphi Code mit folgendem TextPad RegEx erzeugen:
@@ -321,7 +321,7 @@ begin
 end;
 
 {$ENDREGION}
-{$REGION 'Feiertage in Bundesländern in vereinzelten Teilen'}
+{$REGION 'Feiertage in BundeslÃ¤ndern in vereinzelten Teilen'}
 
 function BayernHatMariaeHimmelfahrt(plz: integer): boolean;
 begin
@@ -334,7 +334,7 @@ begin
     (plz <> 92265) and // Edelsfeld
     (plz <> 92275) and // Hirschbach
     (plz <> 92278) and // Illschwang
-    (plz <> 92281) and // Königstein, M
+    (plz <> 92281) and // KÃ¶nigstein, M
     (plz <> 92268) and // Etzelwang
     (plz <> 92259) and // Neukirchen b.Sulzbach-Rosenberg
     (plz <> 91249) and // Weigendorf
@@ -345,13 +345,13 @@ begin
     (plz <> 95460) and // Bad Berneck i.Fichtelgebirge, St
     (plz <> 91282) and // Betzenstein, St
     (plz <> 95463) and // Bindlach
-    (plz <> 95493) and // Bischofsgrün
-    (plz <> 95473) and // Creußen, St
+    (plz <> 95493) and // BischofsgrÃ¼n
+    (plz <> 95473) and // CreuÃŸen, St
     (plz <> 95488) and // Eckersdorf
     (plz <> 95517) and // Emtmannsberg
     (plz <> 95482) and // Gefrees, St
     (plz <> 95494) and // Gesees
-    (plz <> 95496) and // Glashütten
+    (plz <> 95496) and // GlashÃ¼tten
     (plz <> 95497) and // Goldkronach, St
     (plz <> 95473) and // Haag
     (plz <> 95500) and // Heinersreuth
@@ -366,39 +366,39 @@ begin
     (plz <> 95485) and // Warmensteinach
     (plz <> 95466) and // Weidenberg, M
     (plz <> 96482) and // Ahorn
-    (plz <> 96487) and // Dörfles-Esbach
+    (plz <> 96487) and // DÃ¶rfles-Esbach
     (plz <> 96237) and // Ebersdorf b.Coburg
-    (plz <> 96269) and // Großheirath
+    (plz <> 96269) and // GroÃŸheirath
     (plz <> 96271) and // Grub a.Forst
     (plz <> 96274) and // Itzgrund
     (plz <> 96486) and // Lautertal
     (plz <> 96484) and // Meeder
     (plz <> 96465) and // Neustadt b.Coburg, GKSt
-    (plz <> 96489) and // Niederfüllbach
+    (plz <> 96489) and // NiederfÃ¼llbach
     (plz <> 96476) and // Bad Rodach, St
-    (plz <> 96472) and // Rödental, St
+    (plz <> 96472) and // RÃ¶dental, St
     (plz <> 96242) and // Sonnefeld
     (plz <> 96253) and // Untersiemau
     (plz <> 96279) and // Weidhausen b.Coburg
     (plz <> 96479) and // Weitramsdorf
     (plz <> 91349) and // Egloffstein, M
-    (plz <> 91322) and // Gräfenberg, St
+    (plz <> 91322) and // GrÃ¤fenberg, St
     (plz <> 91355) and // Hiltpoltstein, M
     (plz <> 91338) and // Igensdorf, M
     (plz <> 91346) and // Wiesenttal, M
     (plz <> 95138) and // Bad Steben, M
     (plz <> 95180) and // Berg
-    (plz <> 95182) and // Döhlau
+    (plz <> 95182) and // DÃ¶hlau
     (plz <> 95183) and // Feilitzsch
     (plz <> 95185) and // Gattendorf
-    (plz <> 95179) and // Geroldsgrün
+    (plz <> 95179) and // GeroldsgrÃ¼n
     (plz <> 95233) and // Helmbrechts, St
     (plz <> 95188) and // Issigau
-    (plz <> 95189) and // Köditz
+    (plz <> 95189) and // KÃ¶ditz
     (plz <> 95176) and // Konradsreuth
-    (plz <> 95191) and // Leupoldsgrün
+    (plz <> 95191) and // LeupoldsgrÃ¼n
     (plz <> 95192) and // Lichtenberg, St
-    (plz <> 95213) and // Münchberg, St
+    (plz <> 95213) and // MÃ¼nchberg, St
     (plz <> 95119) and // Naila, St
     (plz <> 95145) and // Oberkotzau, M
     (plz <> 95194) and // Regnitzlosau
@@ -409,23 +409,23 @@ begin
     (plz <> 95152) and // Selbitz, St
     (plz <> 95234) and // Sparneck, M
     (plz <> 95236) and // Stammbach, M
-    (plz <> 95183) and // Töpen
+    (plz <> 95183) and // TÃ¶pen
     (plz <> 95183) and // Trogen
-    (plz <> 95237) and // Weißdorf
+    (plz <> 95237) and // WeiÃŸdorf
     (plz <> 95239) and // Zell im Fichtelgebirge, M
-    (plz <> 96328) and // Küps, M
+    (plz <> 96328) and // KÃ¼ps, M
     (plz <> 96337) and // Ludwigsstadt, St
     (plz <> 96268) and // Mitwitz, M
     (plz <> 96277) and // Schneckenlohe
     (plz <> 96355) and // Tettau, M
     (plz <> 96364) and // Marktrodach, M
-    (plz <> 96369) and // Weißenbrunn
+    (plz <> 96369) and // WeiÃŸenbrunn
     (plz <> 95356) and // Grafengehaig, M
     (plz <> 95358) and // Guttenberg
     (plz <> 95499) and // Harsdorf
     (plz <> 95502) and // Himmelkron
     (plz <> 95359) and // Kasendorf, M
-    (plz <> 95361) and // Ködnitz
+    (plz <> 95361) and // KÃ¶dnitz
     (plz <> 95326) and // Kulmbach, GKSt
     (plz <> 95336) and // Mainleus, M
     (plz <> 95512) and // Neudrossenfeld
@@ -440,24 +440,24 @@ begin
     (plz <> 96257) and // Redwitz a.d.Rodach
     (plz <> 95680) and // Bad Alexandersbad
     (plz <> 95659) and // Arzberg, St
-    (plz <> 95186) and // Höchstädt i.Fichtelgebirge
+    (plz <> 95186) and // HÃ¶chstÃ¤dt i.Fichtelgebirge
     (plz <> 95691) and // Hohenberg a.d.Eger, St
     (plz <> 95158) and // Kirchenlamitz, St
     (plz <> 95168) and // Marktleuthen, St
     (plz <> 95615) and // Marktredwitz, GKSt
-    (plz <> 95195) and // Röslau
+    (plz <> 95195) and // RÃ¶slau
     (plz <> 95706) and // Schirnding, M
-    (plz <> 95173) and // Schönwald, St
+    (plz <> 95173) and // SchÃ¶nwald, St
     (plz <> 95100) and // Selb, GKSt
     (plz <> 95707) and // Thiersheim, M
     (plz <> 95199) and // Thierstein, M
-    (plz <> 95709) and // Tröstau
-    (plz <> 95163) and // Weißenstadt, St
+    (plz <> 95709) and // TrÃ¶stau
+    (plz <> 95163) and // WeiÃŸenstadt, St
     (plz <> 95632) and // Wunsiedel, St
     (plz <> 91522) and // Ansbach
     (plz <> 91052) and // Erlangen
-    (plz <> 90762) and // Fürth
-    (plz <> 90403) and // Nürnberg
+    (plz <> 90762) and // FÃ¼rth
+    (plz <> 90403) and // NÃ¼rnberg
     (plz <> 91126) and // Schwabach
     (plz <> 91587) and // Adelshofen
     (plz <> 91572) and // Bechhofen, M
@@ -468,8 +468,8 @@ begin
     (plz <> 91599) and // Dentlein a.Forst, M
     (plz <> 91583) and // Diebach
     (plz <> 90599) and // Dietenhofen, M
-    (plz <> 91550) and // Dinkelsbühl, GKSt
-    (plz <> 91601) and // Dombühl, M
+    (plz <> 91550) and // DinkelsbÃ¼hl, GKSt
+    (plz <> 91601) and // DombÃ¼hl, M
     (plz <> 91725) and // Ehingen
     (plz <> 91555) and // Feuchtwangen, St
     (plz <> 91604) and // Flachslanden, M
@@ -483,22 +483,22 @@ begin
     (plz <> 91578) and // Leutershausen, St
     (plz <> 91586) and // Lichtenau, M
     (plz <> 91732) and // Merkendorf, St
-    (plz <> 91614) and // Mönchsroth
+    (plz <> 91614) and // MÃ¶nchsroth
     (plz <> 91564) and // Neuendettelsau
     (plz <> 91616) and // Neusitz
     (plz <> 91617) and // Oberdachstetten
     (plz <> 91620) and // Ohrenbach
     (plz <> 91580) and // Petersaurach
-    (plz <> 91740) and // Röckingen
+    (plz <> 91740) and // RÃ¶ckingen
     (plz <> 91541) and // Rothenburg ob der Tauber, GKSt
-    (plz <> 91622) and // Rügland
+    (plz <> 91622) and // RÃ¼gland
     (plz <> 91623) and // Sachsen b.Ansbach
-    (plz <> 91583) and // Schillingsfürst, St
+    (plz <> 91583) and // SchillingsfÃ¼rst, St
     (plz <> 91625) and // Schnelldorf
     (plz <> 91626) and // Schopfloch, M
     (plz <> 91628) and // Steinsfeld
     (plz <> 91743) and // Unterschwaningen
-    (plz <> 91717) and // Wassertrüdingen, St
+    (plz <> 91717) and // WassertrÃ¼dingen, St
     (plz <> 91746) and // Weidenbach, M
     (plz <> 91629) and // Weihenzell
     (plz <> 91744) and // Weiltingen, M
@@ -507,7 +507,7 @@ begin
     (plz <> 91635) and // Windelsbach
     (plz <> 91575) and // Windsbach, St
     (plz <> 91749) and // Wittelshofen
-    (plz <> 91637) and // Wörnitz
+    (plz <> 91637) and // WÃ¶rnitz
     (plz <> 91086) and // Aurachtal
     (plz <> 91083) and // Baiersdorf, St
     (plz <> 91054) and // Buckenhof
@@ -515,8 +515,8 @@ begin
     (plz <> 90562) and // Heroldsberg, M
     (plz <> 90562) and // Kalchreuth
     (plz <> 91475) and // Lonnerstadt, M
-    (plz <> 91096) and // Möhrendorf
-    (plz <> 96172) and // Mühlhausen, M
+    (plz <> 91096) and // MÃ¶hrendorf
+    (plz <> 96172) and // MÃ¼hlhausen, M
     (plz <> 91097) and // Oberreichenbach
     (plz <> 91080) and // Spardorf
     (plz <> 91080) and // Uttenreuth
@@ -524,12 +524,12 @@ begin
     (plz <> 91085) and // Weisendorf, M
     (plz <> 90614) and // Ammerndorf, M
     (plz <> 90556) and // Cadolzburg, M
-    (plz <> 90613) and // Großhabersdorf
+    (plz <> 90613) and // GroÃŸhabersdorf
     (plz <> 90579) and // Langenzenn, St
     (plz <> 90522) and // Oberasbach, St
     (plz <> 90587) and // Obermichelbach
     (plz <> 90617) and // Puschendorf
-    (plz <> 90574) and // Roßtal, M
+    (plz <> 90574) and // RoÃŸtal, M
     (plz <> 90556) and // Seukendorf
     (plz <> 90547) and // Stein, St
     (plz <> 90587) and // Tuchenbach
@@ -537,7 +537,7 @@ begin
     (plz <> 91452) and // Wilhermsdorf, M
     (plz <> 90513) and // Zirndorf, St
     (plz <> 91236) and // Alfeld
-    (plz <> 90518) and // Altdorf b.Nürnberg, St
+    (plz <> 90518) and // Altdorf b.NÃ¼rnberg, St
     (plz <> 90559) and // Burgthann
     (plz <> 91238) and // Engelthal
     (plz <> 90537) and // Feucht, M
@@ -552,9 +552,9 @@ begin
     (plz <> 91242) and // Ottensoos
     (plz <> 91224) and // Pommelsbrunn
     (plz <> 91244) and // Reichenschwand
-    (plz <> 90552) and // Röthenbach a.d.Pegnitz, St
-    (plz <> 90607) and // Rückersdorf
-    (plz <> 90571) and // Schwaig b.Nürnberg
+    (plz <> 90552) and // RÃ¶thenbach a.d.Pegnitz, St
+    (plz <> 90607) and // RÃ¼ckersdorf
+    (plz <> 90571) and // Schwaig b.NÃ¼rnberg
     (plz <> 90592) and // Schwarzenbruck
     (plz <> 91235) and // Velden, St
     (plz <> 91247) and // Vorra
@@ -572,7 +572,7 @@ begin
     (plz <> 91466) and // Gerhardshofen
     (plz <> 97258) and // Gollhofen
     (plz <> 91468) and // Gutenstetten
-    (plz <> 91469) and // Hagenbüchach
+    (plz <> 91469) and // HagenbÃ¼chach
     (plz <> 97258) and // Hemmersheim
     (plz <> 91471) and // Illesheim
     (plz <> 97258) and // Ippesheim, M
@@ -582,7 +582,7 @@ begin
     (plz <> 91459) and // Markt Erlbach, M
     (plz <> 91478) and // Markt Nordheim, M
     (plz <> 91480) and // Markt Taschendorf, M
-    (plz <> 91481) and // Münchsteinach
+    (plz <> 91481) and // MÃ¼nchsteinach
     (plz <> 90616) and // Neuhof a.d.Zenn, M
     (plz <> 91413) and // Neustadt a.d.Aisch, St
     (plz <> 97258) and // Oberickelsheim
@@ -594,14 +594,14 @@ begin
     (plz <> 97215) and // Uffenheim, St
     (plz <> 97215) and // Weigenheim
     (plz <> 91489) and // Wilhelmsdorf
-    (plz <> 91186) and // Büchenbach
-    (plz <> 91166) and // Georgensgmünd
+    (plz <> 91186) and // BÃ¼chenbach
+    (plz <> 91166) and // GeorgensgmÃ¼nd
     (plz <> 91126) and // Kammerstein
     (plz <> 90596) and // Schwanstetten, M
     (plz <> 91126) and // Rednitzhembach
     (plz <> 91189) and // Rohr
     (plz <> 91154) and // Roth, St
-    (plz <> 91177) and // Thalmässing, M
+    (plz <> 91177) and // ThalmÃ¤ssing, M
     (plz <> 90530) and // Wendelstein, M
     (plz <> 91720) and // Absberg, M
     (plz <> 91793) and // Alesheim
@@ -613,7 +613,7 @@ begin
     (plz <> 91710) and // Gunzenhausen, St
     (plz <> 91729) and // Haundorf
     (plz <> 91719) and // Heidenheim, M
-    (plz <> 91798) and // Höttingen
+    (plz <> 91798) and // HÃ¶ttingen
     (plz <> 91799) and // Langenaltheim
     (plz <> 91801) and // Markt Berolzheim, M
     (plz <> 91802) and // Meinheim
@@ -624,16 +624,16 @@ begin
     (plz <> 91807) and // Solnhofen
     (plz <> 91741) and // Theilenhofen
     (plz <> 91757) and // Treuchtlingen, St
-    (plz <> 91781) and // Weißenburg i.Bay., GKSt
+    (plz <> 91781) and // WeiÃŸenburg i.Bay., GKSt
     (plz <> 91747) and // Westheim
     (plz <> 97779) and // Geroda, M
     (plz <> 97799) and // Zeitlofs, M
     (plz <> 97633) and // Aubstadt
-    (plz <> 97633) and // Höchheim
-    (plz <> 97645) and // Ostheim v.d.Rhön, St
-    (plz <> 97647) and // Sondheim v.d.Rhön
+    (plz <> 97633) and // HÃ¶chheim
+    (plz <> 97645) and // Ostheim v.d.RhÃ¶n, St
+    (plz <> 97647) and // Sondheim v.d.RhÃ¶n
     (plz <> 97647) and // Willmars
-    (plz <> 97486) and // Königsberg i.Bay., St
+    (plz <> 97486) and // KÃ¶nigsberg i.Bay., St
     (plz <> 96126) and // Maroldsweisach, M
     (plz <> 96184) and // Rentweinsdorf, M
     (plz <> 96190) and // Untermerzbach
@@ -651,8 +651,8 @@ begin
     (plz <> 97342) and // Marktsteft, St
     (plz <> 97340) and // Martinsheim
     (plz <> 97342) and // Obernbreit, M
-    (plz <> 97348) and // Rödelsee
-    (plz <> 97355) and // Rüdenhausen, M
+    (plz <> 97348) and // RÃ¶delsee
+    (plz <> 97355) and // RÃ¼denhausen, M
     (plz <> 97340) and // Segnitz
     (plz <> 97355) and // Wiesenbronn
     (plz <> 97907) and // Hasloch
@@ -666,7 +666,7 @@ begin
     (plz <> 97286) and // Sommerhausen, M
     (plz <> 97292) and // Uettingen
     (plz <> 97286) and // Winterhausen, M
-    (plz <> 89431) and // Bächingen a.d.Brenz
+    (plz <> 89431) and // BÃ¤chingen a.d.Brenz
     (plz <> 87761) and // Lauben
     (plz <> 87766) and // Memmingerberg
     (plz <> 87789) and // Woringen
@@ -677,9 +677,9 @@ begin
     (plz <> 86735) and // Forheim
     (plz <> 86655) and // Harburg (Schwaben), St
     (plz <> 86745) and // Hohenaltheim
-    (plz <> 86751) and // Mönchsdeggingen
-    (plz <> 86753) and // Möttingen
-    (plz <> 86720) and // Nördlingen, GKSt
+    (plz <> 86751) and // MÃ¶nchsdeggingen
+    (plz <> 86753) and // MÃ¶ttingen
+    (plz <> 86720) and // NÃ¶rdlingen, GKSt
     (plz <> 86732) and // Oettingen i.Bay., St
     (plz <> 86759); // Wechingen
 end;
@@ -688,66 +688,66 @@ function ThueringenHatFronleichnam(plz: integer): boolean;
 begin
   (*
     Laut https://www.dgb.de/gesetzliche-feiertage-deutschland :
-    In Thüringen nur im im Landkreis Eichsfeld
+    In ThÃ¼ringen nur im im Landkreis Eichsfeld
     sowie in folgenden Gemeinden des Unstrut-Hainich-Kreises und des Wartburgkreises:
     Anrode (nur in den Ortsteilen Bickenriede und Zella),
-    Brunnhartshausen (nur in den Ortsteilen Föhlritz und Steinberg),
+    Brunnhartshausen (nur in den Ortsteilen FÃ¶hlritz und Steinberg),
     Buttlar,
-    Dünwald (nur in den Ortsteilen Beberstedt und Hüpstedt),
+    DÃ¼nwald (nur in den Ortsteilen Beberstedt und HÃ¼pstedt),
     Geisa,
     Rodeberg (nur im Ortsteil Struth),
     Schleid,
-    Südeichsfeld und
-    Zella/Rhön.
+    SÃ¼deichsfeld und
+    Zella/RhÃ¶n.
   *)
 
   result :=
 
   // Landkreis Eichsfeld
   // https://home.meinestadt.de/kreis-eichsfeld/postleitzahlen
-    (plz = 37318) or // Wüstheuterode, Kreis Eichsfeld, Thüringen
-    (plz = 37308) or // Volkerode, Kreis Eichsfeld, Thüringen
-    (plz = 37339) or // Ferna, Kreis Eichsfeld, Thüringen
-    (plz = 37339) or // Leinefelde-Worbis, Kreis Eichsfeld, Thüringen
+    (plz = 37318) or // WÃ¼stheuterode, Kreis Eichsfeld, ThÃ¼ringen
+    (plz = 37308) or // Volkerode, Kreis Eichsfeld, ThÃ¼ringen
+    (plz = 37339) or // Ferna, Kreis Eichsfeld, ThÃ¼ringen
+    (plz = 37339) or // Leinefelde-Worbis, Kreis Eichsfeld, ThÃ¼ringen
     (plz = 37327) or // (ebenso)
-    (plz = 37339) or // Breitenworbis, Kreis Eichsfeld, Thüringen
+    (plz = 37339) or // Breitenworbis, Kreis Eichsfeld, ThÃ¼ringen
     (plz = 37355) or // (ebenso)
-    (plz = 37359) or // Küllstedt, Kreis Eichsfeld, Thüringen
-    (plz = 37327) or // Wingerode, Kreis Eichsfeld, Thüringen
-    (plz = 37327) or // Niederorschel, Kreis Eichsfeld, Thüringen
+    (plz = 37359) or // KÃ¼llstedt, Kreis Eichsfeld, ThÃ¼ringen
+    (plz = 37327) or // Wingerode, Kreis Eichsfeld, ThÃ¼ringen
+    (plz = 37327) or // Niederorschel, Kreis Eichsfeld, ThÃ¼ringen
     (plz = 37355) or // (ebenso)
-    (plz = 37351) or // Silberhausen, Kreis Eichsfeld, Thüringen
-    (plz = 37355) or // Kleinbartloff, Kreis Eichsfeld, Thüringen
-    (plz = 37345) or // Am Ohmberg, Kreis Eichsfeld, Thüringen
+    (plz = 37351) or // Silberhausen, Kreis Eichsfeld, ThÃ¼ringen
+    (plz = 37355) or // Kleinbartloff, Kreis Eichsfeld, ThÃ¼ringen
+    (plz = 37345) or // Am Ohmberg, Kreis Eichsfeld, ThÃ¼ringen
 
   // Gemeinden des Unstrut-Hainich-Kreises und des Wartburgkreises (PLZ von Google, Wikipedia, etc.):
   // TODO: Anrode (nur in den Ortsteilen Bickenriede und Zella),
-  // TODO: Brunnhartshausen (nur in den Ortsteilen Föhlritz und Steinberg),
+  // TODO: Brunnhartshausen (nur in den Ortsteilen FÃ¶hlritz und Steinberg),
     (plz = 36419) or // Buttlar
-  // TODO: Dünwald (nur in den Ortsteilen Beberstedt und Hüpstedt)
+  // TODO: DÃ¼nwald (nur in den Ortsteilen Beberstedt und HÃ¼pstedt)
     (plz = 36419) or // Geisa
   // TODO: Rodeberg (nur im Ortsteil Struth)
     (plz = 36419) or // Schleid
-    (plz = 99988) or // Südeichsfeld
-    (plz = 36452); // Zella/Rhön
+    (plz = 99988) or // SÃ¼deichsfeld
+    (plz = 36452); // Zella/RhÃ¶n
 end;
 
 function SachsenHatFronleichnam(plz: integer): boolean;
 begin
   (*
     Laut https://www.dgb.de/gesetzliche-feiertage-deutschland:
-    In Sachsen nur in folgenden katholisch geprägten Gemeinden des sorbischen Siedlungsgebietes im Landkreis Bautzen:
+    In Sachsen nur in folgenden katholisch geprÃ¤gten Gemeinden des sorbischen Siedlungsgebietes im Landkreis Bautzen:
     Bautzen (nur in den Ortsteilen Bolbritz und Salzenforst),
     Crostwitz,
-    Göda (nur im Ortsteil Prischwitz),
-    Großdubrau (nur im Ortsteil Sdier),
-    Hoyerswerda (nur im Ortsteil Dörgenhausen),
-    Königswartha (nicht im Ortsteil Wartha),
-    Nebelschütz,
+    GÃ¶da (nur im Ortsteil Prischwitz),
+    GroÃŸdubrau (nur im Ortsteil Sdier),
+    Hoyerswerda (nur im Ortsteil DÃ¶rgenhausen),
+    KÃ¶nigswartha (nicht im Ortsteil Wartha),
+    NebelschÃ¼tz,
     Neschwitz (nur in den Ortsteilen Neschwitz und Saritsch),
     Panschwitz-Kuckau,
     Puschwitz,
-    Räckelwitz,
+    RÃ¤ckelwitz,
     Radibor,
     Ralbitz-Rosenthal,
     Wittichenau
@@ -757,16 +757,16 @@ begin
   // (PLZ von Google, Wikipedia, etc.)
   // TODO: Bautzen (nur in den Ortsteilen Bolbritz und Salzenforst)
     (plz = 01920) or // Crostwitz
-  // TODO: Göda (nur im Ortsteil Prischwitz)
-  // TODO: Großdubrau (nur im Ortsteil Sdier)
-  // TODO: Hoyerswerda (nur im Ortsteil Dörgenhausen)
-  // TODO: Königswartha (nicht im Ortsteil Wartha)
-    (plz = 01920) or // Nebelschütz
+  // TODO: GÃ¶da (nur im Ortsteil Prischwitz)
+  // TODO: GroÃŸdubrau (nur im Ortsteil Sdier)
+  // TODO: Hoyerswerda (nur im Ortsteil DÃ¶rgenhausen)
+  // TODO: KÃ¶nigswartha (nicht im Ortsteil Wartha)
+    (plz = 01920) or // NebelschÃ¼tz
   // TODO: Neschwitz (nur in den Ortsteilen Neschwitz und Saritsch)
     (plz = 01906) or // Panschwitz-Kuckau
     (plz = 01920) or // (ebenso)
     (plz = 02699) or // Puschwitz
-    (plz = 01920) or // Räckelwitz
+    (plz = 01920) or // RÃ¤ckelwitz
     (plz = 02627) or // Radibor
     (plz = 02694) or // (ebenso)
     (plz = 01920) or // Ralbitz-Rosenthal
@@ -778,9 +778,9 @@ begin
   // Extrahiert von https://www.suche-postleitzahl.org/augsburg-plz-86150-86199.35f2
   result := (plz = 86159) or // Antonsviertel
     (plz = 86199) or // Bergheim
-    (plz = 86156) or // Bärenkeller
+    (plz = 86156) or // BÃ¤renkeller
     (plz = 86169) or // Firnhaberau
-    (plz = 86199) or // Göggingen
+    (plz = 86199) or // GÃ¶ggingen
     (plz = 86169) or // Hammerschmiede
     (plz = 86179) or // Haunstetten-Siebenbrunn
     (plz = 86199) or (plz = 86159) or // Hochfeld
@@ -802,7 +802,7 @@ begin
     (plz = 86156) or // Pfersee
     (plz = 86157) or //
     (plz = 86161) or // Spickel-Herrenbach
-    (plz = 86159) or // Universitätsviertel
+    (plz = 86159) or // UniversitÃ¤tsviertel
     (plz = 86161);
 end;
 
@@ -860,7 +860,7 @@ end;
 
 function DeutschlandFeiertage(Jahr: Word; plz: integer): TFeiertagTable;
 
-// Funktion, um einen Feiertag über seinen Tag\Monat hinzuzufügen
+// Funktion, um einen Feiertag Ã¼ber seinen Tag\Monat hinzuzufÃ¼gen
   procedure AddFeiertag(DD, MM: Word; HDName: string); overload;
   begin
     SetLength(result, High(result) + 2);
@@ -871,7 +871,7 @@ function DeutschlandFeiertage(Jahr: Word; plz: integer): TFeiertagTable;
     end;
   end;
 
-// Funktion, um den Feiertag über die Datumsseriennummer hinzuzufügen
+// Funktion, um den Feiertag Ã¼ber die Datumsseriennummer hinzuzufÃ¼gen
   procedure AddFeiertag(HDDate: TDateTime; HDName: string); overload;
   begin
     SetLength(result, High(result) + 2);
@@ -889,7 +889,7 @@ begin
 
   if IstBadenWuerttemberg(plz) or IstBayern(plz) or IstSachsenAnhalt(plz) then
   begin
-    AddFeiertag(6, 1, 'Heilige Drei Könige');
+    AddFeiertag(6, 1, 'Heilige Drei KÃ¶nige');
   end;
 
   if IstBerlin(plz) then
@@ -937,7 +937,7 @@ begin
   if IstSaarland(plz) or (IstBayern(plz) and BayernHatMariaeHimmelfahrt(plz))
   then
   begin
-    AddFeiertag(15, 8, 'Mariä Himmelfahrt');
+    AddFeiertag(15, 8, 'MariÃ¤ Himmelfahrt');
   end;
 
   if IstThueringen(plz) then
@@ -964,7 +964,7 @@ begin
   if IstSachsen(plz) then
   begin
     // Ermittelt den 3. Mitwoch im November
-    AddFeiertag(DritterMittwochImNovember(Jahr), 'Buß- und Bettag');
+    AddFeiertag(DritterMittwochImNovember(Jahr), 'BuÃŸ- und Bettag');
   end;
 
   // AddFeiertag(24, 12, 'Heiligabend');

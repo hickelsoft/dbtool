@@ -1,18 +1,14 @@
-unit HsProgressChecklist;
+ï»¿unit HsProgressChecklist;
 
 interface
 
 uses
   Windows, SysUtils, Classes, Controls, ComCtrls, Graphics;
 
-// TODO: Kann man irgendwie eine TStringList geben, und diese irgendwie überwachen?
-// Dann könnte man die Jobs nämlich auch im IDE Editor bearbeiten können
+// TODO: Kann man irgendwie eine TStringList geben, und diese irgendwie Ã¼berwachen?
+// Dann kÃ¶nnte man die Jobs nÃ¤mlich auch im IDE Editor bearbeiten kÃ¶nnen
 
 type
-{$IF CompilerVersion > 20.0} // Version geraten
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
-{$IFEND}
-
   THsProgressChecklist = class(TCustomListView)
   private
     { Private-Deklarationen }
@@ -142,7 +138,7 @@ implementation
 
 procedure Register;
 begin
-  RegisterComponents('HS', [THsProgressChecklist]);
+  RegisterComponents('HickelSOFT', [THsProgressChecklist]);
 end;
 
 // http://stackoverflow.com/questions/3056889/delphi-populate-an-imagelist-with-icons-at-runtime-destroys-transparency

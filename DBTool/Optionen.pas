@@ -1,4 +1,4 @@
-unit Optionen;
+﻿unit Optionen;
 
 interface
 
@@ -110,7 +110,7 @@ var
   aReg: TRegistry;
 resourcestring
   SDBToolDefaultInstalled =
-    'DBTool wurde als Standard-Anwendung f�r %s eingerichtet.';
+    'DBTool wurde als Standard-Anwendung für %s eingerichtet.';
   SDefaultErrorNoAdmin =
     'Fehler beim Setzen der Standard-Anwendung. Eventuell muss DBTool mit Administrator-Rechten gestartet werden.';
 begin

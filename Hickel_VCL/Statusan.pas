@@ -1,4 +1,4 @@
-unit StatusAn;
+ï»¿unit StatusAn;
 
 interface
 
@@ -144,11 +144,11 @@ begin
   begin
     // TODO: Hier gibt es jedoch ein Problem:
     // Wenn sehr schnell eine neue Zahl kommt, wird sie ignoriert. Aber wenn es danach lange
-    // Dauert, bis die nächste Zahl kommt, wäre es eigentlich angebracht, die vorherige Zahl,
-    // die "Verschluckt wurde" zu zeigen... Deshalb prüfen wir auf "MaxValue > 1000", da
-    // erst bei so großen Werten eine signifikante verschlechterung durch Caption="" erfolgt.
+    // Dauert, bis die nÃ¤chste Zahl kommt, wÃ¤re es eigentlich angebracht, die vorherige Zahl,
+    // die "Verschluckt wurde" zu zeigen... Deshalb prÃ¼fen wir auf "MaxValue > 1000", da
+    // erst bei so groÃŸen Werten eine signifikante verschlechterung durch Caption="" erfolgt.
     // Bei 1000 Objekten ist die exakte Anzahl eines Objekts nicht sonderlich wichtig
-    // Wichtiger wären z.B. 14 Datenbanktabellen, da sollte der Status immer sehr exakt sein,
+    // Wichtiger wÃ¤ren z.B. 14 Datenbanktabellen, da sollte der Status immer sehr exakt sein,
     // und es darf nichts verschluckt werden.
     if MaxValue > 1000 then
     begin
@@ -244,9 +244,9 @@ begin
   if ProgressBar1.Progress = 0 then
     Exit;
 
-  // Das ist notwendig, da wir in ProgrDlg kein ProcessMessages verwenden dürfen.
-  // Daher müssen wir in ProgrDlg.pas diese Funktion bei jedem Tick manuell anschupsen.
-  // TODO: Problematisch: Wenn jeder Tick länger als 1 Sekunde dauert, dann ist es auch nicht optimal...
+  // Das ist notwendig, da wir in ProgrDlg kein ProcessMessages verwenden dÃ¼rfen.
+  // Daher mÃ¼ssen wir in ProgrDlg.pas diese Funktion bei jedem Tick manuell anschupsen.
+  // TODO: Problematisch: Wenn jeder Tick lÃ¤nger als 1 Sekunde dauert, dann ist es auch nicht optimal...
   if MilliSecondsBetween(Now, lastTimerUpd) < TimerRestzeit.Interval then
     Exit;
 

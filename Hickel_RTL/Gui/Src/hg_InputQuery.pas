@@ -1,8 +1,8 @@
-unit hg_InputQuery;
+ï»¿unit hg_InputQuery;
 
-// Die Funktion Dialogs.InputBox ist der größte Mist. Wenn man CANCEL drückt,
-// dann wird der Default-Wert zurückgegeben. Also kann man bei einer
-// Wahlwiederholung gar nicht wissen, welcher Button gedrückt wurde.
+// Die Funktion Dialogs.InputBox ist der grÃ¶ÃŸte Mist. Wenn man CANCEL drÃ¼ckt,
+// dann wird der Default-Wert zurÃ¼ckgegeben. Also kann man bei einer
+// Wahlwiederholung gar nicht wissen, welcher Button gedrÃ¼ckt wurde.
 
 interface
 

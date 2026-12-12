@@ -1,4 +1,4 @@
-unit Database;
+ï»¿unit Database;
 
 {$INCLUDE 'Globals.inc'}
 
@@ -142,7 +142,7 @@ begin
   end;
 
   ReloadTabellenListe;
-  // Müssen wir machen, weil das OnShow bereits oben ausgelöst wurde, aus welchem Grund auch immer!!!
+  // MÃ¼ssen wir machen, weil das OnShow bereits oben ausgelÃ¶st wurde, aus welchem Grund auch immer!!!
 end;
 
 procedure TMDI_Database.TabellenBeschreibungAendernClick(Sender: TObject);
@@ -215,7 +215,7 @@ begin
   lvTables.Items.BeginUpdate;
   try
 {$IF CompilerVersion < 20.0} // Version geraten
-    // Dieser "Hack" bewirkt, dass die Spalten nicht "zusammenschrumpfen", wenn man die Liste neu lädt.
+    // Dieser "Hack" bewirkt, dass die Spalten nicht "zusammenschrumpfen", wenn man die Liste neu lÃ¤dt.
     lvTables.ViewStyle := vsReport;
 {$IFEND}
     lvTables.Items.Clear;
@@ -260,7 +260,7 @@ begin
   end;
 
 {$IF CompilerVersion >= 20.0} // Version geraten
-  // Dieser "Hack" bewirkt, dass die Spalten nicht "zusammenschrumpfen", wenn man die Liste neu lädt.
+  // Dieser "Hack" bewirkt, dass die Spalten nicht "zusammenschrumpfen", wenn man die Liste neu lÃ¤dt.
   lvTables.ViewStyle := vsReport;
   lvTables.ViewStyle := vsList;
 {$IFEND}
@@ -313,7 +313,7 @@ begin
   end;
 
   // TStatusBar hat einen Bug: Wenn man ein neues MDI-Fenster aufmacht, dann
-  // verschwindet der SimpleText für immer.
+  // verschwindet der SimpleText fÃ¼r immer.
   Panel5.Caption := '  ' + Format(SObjectsD, [lvTables.Items.Count / 1.0]);
   if cnt > 0 then
   begin
@@ -353,7 +353,7 @@ procedure TMDI_Database.OpenTable(TableName: string;
 var
   i: integer;
 begin
-  // Prüfen: Ist die Tabelle schon offen?
+  // PrÃ¼fen: Ist die Tabelle schon offen?
   // Wenn ja: Fenster in den Vordergrund bringen und raus hier!
   for i := 0 to DLG_Main.MDIChildCount - 1 do
   begin
@@ -366,7 +366,7 @@ begin
       begin
         // "Upgrade"
         DLG_Main.MDIChildren[i].Close;
-        // KEIN EXIT. Wir öffnen das Fenster nun richtig
+        // KEIN EXIT. Wir Ã¶ffnen das Fenster nun richtig
       end
       else if not TMDI_Table(DLG_Main.MDIChildren[i]).NurStruktur and NurStruktur
       then
@@ -489,12 +489,12 @@ var
   tabellenGeleert: integer;
 resourcestring
   SDiscardAreYouSure =
-    'Sind Sie sicher, dass Sie die ausgewählten Tabellen leeren möchten?';
+    'Sind Sie sicher, dass Sie die ausgewÃ¤hlten Tabellen leeren mÃ¶chten?';
   SNoDeleteOnViews1 =
-    'Aus Sicherheitsgründen ist diese Funktion bei Views nicht möglich!';
+    'Aus SicherheitsgrÃ¼nden ist diese Funktion bei Views nicht mÃ¶glich!';
   SNoDeleteOnViewsN =
-    'Aus Sicherheitsgründen ist diese Funktion bei Views nicht möglich! (%d Views)';
-  SSelectedDObjectsTruncated = 'Die ausgewählten %d Tabelle(n) wurden geleert.';
+    'Aus SicherheitsgrÃ¼nden ist diese Funktion bei Views nicht mÃ¶glich! (%d Views)';
+  SSelectedDObjectsTruncated = 'Die ausgewÃ¤hlten %d Tabelle(n) wurden geleert.';
 begin
   if lvTables.SelCount = 0 then
     Exit;
@@ -515,7 +515,7 @@ begin
         end
         else if (integer(lvTables.Items.Item[i].Data) and 3) = 1 { View } then
         begin
-          // Bei einem DELETE würden aus allen verknüpften Tabellen gelöscht werden
+          // Bei einem DELETE wÃ¼rden aus allen verknÃ¼pften Tabellen gelÃ¶scht werden
           Inc(viewsIgnoriert);
         end
         else
@@ -539,7 +539,7 @@ begin
       end
       else
       begin
-        // DM 03.05.2023 : DELETE FROM durch TRUNCATE TABLE ersetzt, da sonst bei Views ein Datenverlust entstehen würde, und wir bei diesem DBMS nicht wissen, ob es eine View ist!
+        // DM 03.05.2023 : DELETE FROM durch TRUNCATE TABLE ersetzt, da sonst bei Views ein Datenverlust entstehen wÃ¼rde, und wir bei diesem DBMS nicht wissen, ob es eine View ist!
         // if(lvTables.Items.Item[i].Selected) then FDatabaseObj.ExecSql('DELETE FROM ' + FDatabaseObj.SQL_Escape_TableName(lvTables.Items.Item[i].Caption) + ';');
         FDatabaseObj.ExecSql('TRUNCATE TABLE ' +
           FDatabaseObj.SQL_Escape_TableName(lvTables.Items.Item[i].Caption) +
@@ -589,7 +589,7 @@ begin
   dbSource := TMDI_Database(TListView(Source).Owner).dbDatabase;
 
   try
-    // Den Rest der Arbeit soll gefälligst die Zieldatenbank übernehmen!
+    // Den Rest der Arbeit soll gefÃ¤lligst die Zieldatenbank Ã¼bernehmen!
     for i := 0 to lvSource.Items.Count - 1 do
     begin
       if (lvSource.Items.Item[i].Selected) then
@@ -612,8 +612,8 @@ var
   tabellenGeloescht: integer;
 resourcestring
   SDeleteAreYouSure =
-    'Sind Sie sicher, dass Sie die ausgewählten Objekte löschen möchten?';
-  SSelectedDObjectsDeleted = 'Die ausgewählten %d Objekte wurden gelöscht.';
+    'Sind Sie sicher, dass Sie die ausgewÃ¤hlten Objekte lÃ¶schen mÃ¶chten?';
+  SSelectedDObjectsDeleted = 'Die ausgewÃ¤hlten %d Objekte wurden gelÃ¶scht.';
 begin
   if lvTables.SelCount = 0 then
     Exit;
@@ -716,7 +716,7 @@ var
   TableName, tableNameOriginal: string;
 resourcestring
   SRenameTable = 'Tabelle umbenennen';
-  SNewNameForTableS = 'Neuer Name für Tabelle %s:';
+  SNewNameForTableS = 'Neuer Name fÃ¼r Tabelle %s:';
 begin
   for i := 0 to lvTables.Items.Count - 1 do
   begin

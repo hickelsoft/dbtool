@@ -1,8 +1,8 @@
-unit hl.Utils.SetFocusFix;
+﻿unit hl.Utils.SetFocusFix;
 
 (*
   Diese Unit ersetzt TWinControl.SetFocus durch eine Variante,
-  die keine Exception ausl�st, wenn ein Control nicht fokussierbar ist.
+  die keine Exception auslöst, wenn ein Control nicht fokussierbar ist.
   Die Hook-Installation erfolgt beim Laden der Unit.
 *)
 

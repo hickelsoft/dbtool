@@ -1,4 +1,4 @@
-unit hl.System.ExceptionHandler;
+Ôªøunit hl.System.ExceptionHandler;
 
 interface
 
@@ -50,8 +50,8 @@ begin
     end;
   except
     // DM 29.02.2016
-    // Groﬂe Ausnahme: Wenn hier was fehlschl‰gt, ignorieren wir es.
-    // Denn Fehler in der Fehlerbehandlungsroutine (mit Logs) ist tˆdlich.
+    // Gro√üe Ausnahme: Wenn hier was fehlschl√§gt, ignorieren wir es.
+    // Denn Fehler in der Fehlerbehandlungsroutine (mit Logs) ist t√∂dlich.
     on E: EAbort do
     begin
       Abort;
@@ -83,10 +83,10 @@ end;
 
 class procedure ThlExceptionHandler.DoException(Sender: TObject; E: Exception);
 begin
-  // Application.ShowException(E);  // Das w‰re die Standardbehandlung!
+  // Application.ShowException(E);  // Das w√§re die Standardbehandlung!
 
   // EAbort Exceptions verwenden wir, wenn wir z.B. eine laufende Auswertung oder
-  // eine ausstehende Datenbankabfrage kontrolliert abbrechen mˆchten. Diese Exception
+  // eine ausstehende Datenbankabfrage kontrolliert abbrechen m√∂chten. Diese Exception
   // unterbricht den Programmablauf, aber sie soll dem Benutzer nicht angezeigt werden.
   if E is EAbort then
     Exit;

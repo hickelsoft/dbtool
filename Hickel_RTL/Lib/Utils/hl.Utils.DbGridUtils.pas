@@ -1,4 +1,4 @@
-unit hl.Utils.DbGridUtils;
+ï»¿unit hl.Utils.DbGridUtils;
 
 interface
 
@@ -10,8 +10,8 @@ type
   private
     procedure FeldAendern(sucheFeld, neuerName: string; ausblenden: boolean);
   public
-    // Wíchtig IniAttributes.Enabled muss false sein, da sonst LoadFromIniFile (das Unsichere) im FormCreate aufgerufen wird
-    // Eigentlich wäre es bessern, man würde TwwDbGrid ABLEITEN und LoadFromIniFile überschreiben. Aber dann müsste man die Deklaration in JEDEM Delphi Form ändern...
+    // WÃ­chtig IniAttributes.Enabled muss false sein, da sonst LoadFromIniFile (das Unsichere) im FormCreate aufgerufen wird
+    // Eigentlich wÃ¤re es bessern, man wÃ¼rde TwwDbGrid ABLEITEN und LoadFromIniFile Ã¼berschreiben. Aber dann mÃ¼sste man die Deklaration in JEDEM Delphi Form Ã¤ndern...
     procedure SafeLoadFromIniFile;
     procedure FeldAusblenden(feldname: string; keinFehler: boolean = false);
     procedure FeldUmbenennen(feldname, neueBezeichnung: string;
@@ -80,7 +80,7 @@ begin
     Exit;
   FeldAendern(feldname, '', True);
 
-  // TODO: Hier kommt "Listenindex überschreitet maximum (-1)" wenn keine tabelle geöffnet ist
+  // TODO: Hier kommt "Listenindex Ã¼berschreitet maximum (-1)" wenn keine tabelle geÃ¶ffnet ist
   ApplySelected;
 end;
 
@@ -165,7 +165,7 @@ begin
 
     if sIniFields = sGridFields then
     begin
-      // Es sind keine Felder hinzugekommen oder weggefallen. Wir können sicher weitermachen
+      // Es sind keine Felder hinzugekommen oder weggefallen. Wir kÃ¶nnen sicher weitermachen
       LoadFromIniFile;
     end;
 
@@ -321,7 +321,7 @@ begin
     Exit;
   FeldAendern(feldname, '', True);
 
-  // TODO: Hier kommt "Listenindex überschreitet maximum (-1)" wenn keine tabelle geöffnet ist
+  // TODO: Hier kommt "Listenindex Ã¼berschreitet maximum (-1)" wenn keine tabelle geÃ¶ffnet ist
   // ApplySelected;
 end;
 

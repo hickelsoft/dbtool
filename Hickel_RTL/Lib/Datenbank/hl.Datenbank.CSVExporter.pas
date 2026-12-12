@@ -1,4 +1,4 @@
-unit hl.Datenbank.CSVExporter;
+ï»¿unit hl.Datenbank.CSVExporter;
 
 interface
 
@@ -36,7 +36,7 @@ type
     floatNachkommastellen: integer;
     stringQuotes: ThlCSVStringQuotes;
     QuoteEscapeRule: TQuoteEscapingRule;
-    // autoCorrectQuoteProblems: boolean;   // z.B. wenn Anführungszeichen nicht übereinstimmen; TODO
+    // autoCorrectQuoteProblems: boolean;   // z.B. wenn AnfÃ¼hrungszeichen nicht Ã¼bereinstimmen; TODO
     richTextUmwandeln: boolean;
     Trimmen: boolean;
     boolean10AnstelleJaNein: boolean;
@@ -46,9 +46,9 @@ type
 
     // Hinweis: excludeSL bezieht sich bei VFD immer auf den Virtuellen Namen, nicht auf den physikalischen
 
-    // Diese Funktionen wären eigentlich protected, weil sie von GDPDUExport verwendet würden,
+    // Diese Funktionen wÃ¤ren eigentlich protected, weil sie von GDPDUExport verwendet wÃ¼rden,
     // aber leider gibt es in D2007 keine abgeleiteten Records. Daher Public.
-    procedure CSVKopfzeileEinfügen(ds: TDataSet; sl: TObject;
+    procedure CSVKopfzeileEinfÃ¼gen(ds: TDataSet; sl: TObject;
       excludeSL: TStrings = nil; renameSL: TStrings = nil);
     function JaNein(b: boolean): string;
     function Boolean10(b: boolean): string;
@@ -57,12 +57,12 @@ type
     procedure ExportDatensatz(ds: TDataSet; sl: TObject;
       excludeSL: TStrings = nil);
 
-    /// <summary>Exportiert alle Einträge des Dataset in eine Stringlist im CSV-Format</summary>
+    /// <summary>Exportiert alle EintrÃ¤ge des Dataset in eine Stringlist im CSV-Format</summary>
     /// <param name="ds">Das Dataset mit den Daten</param>
-    /// <param name="outSL">In diese Stringliste werden die Datensätze hinzugefügt.</param>
+    /// <param name="outSL">In diese Stringliste werden die DatensÃ¤tze hinzugefÃ¼gt.</param>
     /// <param name="pd">Ist entweder eine TGauge, TProgressBar oder ein TProgressDlg</param>
-    /// <param name="mitKopfzeile">Wenn true, dann wird eine Kopfzeile mit den Spaltennamen hinzugefügt.</param>
-    /// <returns>Anzahl der exportierten Datensätze</returns>
+    /// <param name="mitKopfzeile">Wenn true, dann wird eine Kopfzeile mit den Spaltennamen hinzugefÃ¼gt.</param>
+    /// <returns>Anzahl der exportierten DatensÃ¤tze</returns>
     function SimpleExport(ds: TDataSet; outSL: TObject; pd: TObject;
       mitKopfzeile: boolean = true): integer;
 
@@ -117,7 +117,7 @@ begin
     result := '0';
 end;
 
-procedure ThlCSVExporter.CSVKopfzeileEinfügen(ds: TDataSet; sl: TObject;
+procedure ThlCSVExporter.CSVKopfzeileEinfÃ¼gen(ds: TDataSet; sl: TObject;
   excludeSL: TStrings = nil; renameSL: TStrings = nil);
 var
   line: string;
@@ -183,7 +183,7 @@ var
 begin
   if feld.IsNull then
   begin
-    // Audicon Fragenkatalog 1, Frage 1 bzgl. Datums-Werten: Feld muss bei NULL entweder leer sein oder mit Nullen aufgefüllt werden (00.00.0000)
+    // Audicon Fragenkatalog 1, Frage 1 bzgl. Datums-Werten: Feld muss bei NULL entweder leer sein oder mit Nullen aufgefÃ¼llt werden (00.00.0000)
     // Ich gehe davon aus, dass das bei Integer-Werten auch so gehandhabt werden soll.
     result := '';
     exit;
@@ -201,7 +201,7 @@ begin
         end
         else
         begin
-          // Feste Anzahl an Nachkommastellen, gemäß Beschreibungsstandard
+          // Feste Anzahl an Nachkommastellen, gemÃ¤ÃŸ Beschreibungsstandard
           result := format('%.*f', [nkStellen, feld.AsFloat])
         end;
       end;
@@ -298,7 +298,7 @@ begin
     case QuoteEscapeRule of
       qerDouble:
         begin
-          // Gemäß RFC 4180 wird mit einem verdoppelten Zeichen escaped (so wie bei Delphi)
+          // GemÃ¤ÃŸ RFC 4180 wird mit einem verdoppelten Zeichen escaped (so wie bei Delphi)
           result := StringReplace(s, '"', '""', [rfReplaceAll]);
         end;
 
@@ -317,7 +317,7 @@ begin
   begin
     if (Pos(';', s) > 0) or (Pos(' ', s) > 0) or (Pos('"', s) > 0) then
     begin
-      // Es geht nicht anders... Wir müssen Quotes verwenden
+      // Es geht nicht anders... Wir mÃ¼ssen Quotes verwenden
       doQuotes := true;
       result := EscapeAndQuote(s, doQuotes);
       exit;
@@ -342,7 +342,7 @@ var
 
     // RechnungenBelegKopf2015 hat ein Feld, das mehrere Zeilen lang ist, und macht damit die CSV kaputt
     value := StringReplace(value, #10, '', [rfReplaceAll]);
-    // Achtung: Statt #13#10 gibt es in der Datenbank an einigen Stellen auch #10#13 (ungültig)!
+    // Achtung: Statt #13#10 gibt es in der Datenbank an einigen Stellen auch #10#13 (ungÃ¼ltig)!
     value := StringReplace(value, #13, '  [' + StrZeilenumbruch + ']  ',
       [rfReplaceAll]);
 
@@ -399,7 +399,7 @@ begin
     // Kopfzeile
     if mitKopfzeile then
     begin
-      CSVKopfzeileEinfügen(ds, outSL, excludeKopfZeilen);
+      CSVKopfzeileEinfÃ¼gen(ds, outSL, excludeKopfZeilen);
     end;
 
     // Datenzeilen

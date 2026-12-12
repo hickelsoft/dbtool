@@ -1,4 +1,4 @@
-unit HsHalfModalForm;
+ï»¿unit HsHalfModalForm;
 
 interface
 
@@ -17,10 +17,10 @@ type
   end;
 
   TForm_ = class helper for TForm
-    /// <summary>Öffnet das Form als Modal, aber lässt den weiteren Programmflus zu.</summary>
+    /// <summary>Ã–ffnet das Form als Modal, aber lÃ¤sst den weiteren Programmflus zu.</summary>
     function ShowModalStart: TModalContext;
 
-    /// <summary>Schließt ein geöffnetes modales Fenster</summary>
+    /// <summary>SchlieÃŸt ein geÃ¶ffnetes modales Fenster</summary>
     function ShowModalEnd(mc: TModalContext): TModalResult;
   end;
 
@@ -73,7 +73,7 @@ end;
 
 function TForm_.ShowModalStart: TModalContext;
 begin
-  // Quelltext wurde von Delphi 12 Forms.pas ShowModal() entnommen und modifiziert (aufgesplittet, und TModalContext hinzugefügt)
+  // Quelltext wurde von Delphi 12 Forms.pas ShowModal() entnommen und modifiziert (aufgesplittet, und TModalContext hinzugefÃ¼gt)
 
   CancelDrag;
   if Visible or not Enabled or (fsModal in FFormState) or
@@ -116,7 +116,7 @@ end;
 
 function TForm_.ShowModalEnd(mc: TModalContext): TModalResult;
 begin
-  // Quelltext wurde von Delphi 12 Forms.pas ShowModal() entnommen und modifiziert (aufgesplittet, und TModalContext hinzugefügt)
+  // Quelltext wurde von Delphi 12 Forms.pas ShowModal() entnommen und modifiziert (aufgesplittet, und TModalContext hinzugefÃ¼gt)
 
   // repeat
   if (mc.SaveHandle <> Handle) and (Screen.ActiveCustomForm = Self) and

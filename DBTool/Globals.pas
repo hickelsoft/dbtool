@@ -1,4 +1,4 @@
-unit Globals;
+﻿unit Globals;
 
 {$INCLUDE 'Globals.inc'}
 
@@ -16,7 +16,7 @@ var
   clNullField: TColor = $00DDDDFF; // Schweinchen Rosa
 
 resourcestring
-  SWantToSaveChanges = '�nderungen speichern?';
+  SWantToSaveChanges = 'Änderungen speichern?';
 
 const
   ConfigRegKey = '\Software\HickelSOFT\DBTool'; // do not localize
@@ -25,10 +25,6 @@ procedure FixSpeedButtonColors(control: TWinControl; color: TColor);
 function OEM2Ansi(Value: AnsiString): AnsiString;
 function GetSQLServerDBListFilename: string;
 function GetMySQLDBListFilename: string;
-
-// Diese Funktionen sind zur Unterscheidung von HickelSOFT-Produkten:
-function Modus_HsInfo2_Verzeichnis: boolean;
-function Modus_CORA_Verzeichnis: boolean;
 
 implementation
 
@@ -100,24 +96,6 @@ begin
       'HickelSOFT\DBTool\Config\';
   // ForceDirectories(outDir);
   Result := outDir + 'MySQLServerList.txt';
-end;
-
-function Modus_HsInfo2_Verzeichnis: boolean;
-begin
-  Result := FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))
-    ) + 'HsInfo2.exe') or // do not localize
-    FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) +
-    'HsInfo32.exe') or // do not localize
-    FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) +
-    'HsInfo64.exe'); // do not localize
-end;
-
-function Modus_CORA_Verzeichnis: boolean;
-begin
-  Result := FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))
-    ) + 'CORA_Verwaltung.exe') or // do not localize
-    FileExists(IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) +
-    'CORA_Verwaltung64.exe'); // do not localize
 end;
 
 end.

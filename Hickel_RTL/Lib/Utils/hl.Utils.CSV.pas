@@ -1,4 +1,4 @@
-unit hl.Utils.CSV;
+﻿unit hl.Utils.CSV;
 
 interface
 
@@ -158,7 +158,7 @@ begin
   for i := 1 to Length(bakS) do
   begin
     if bakS[i] = ';' then
-    // TODO: Problem: Hier werden Strichpunkt in Anf�hrungszeichen nicht ausgeschlossen?
+    // TODO: Problem: Hier werden Strichpunkt in Anführungszeichen nicht ausgeschlossen?
     begin
       result := ImportCSVField_Str(Copy(bakS, 1, i - 1));
       s := Copy(bakS, i + 1, Length(bakS) - i);

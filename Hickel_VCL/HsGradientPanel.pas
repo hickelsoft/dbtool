@@ -26,10 +26,6 @@ type
   TGradientStyle = (gsHorizontal, gsVertical, gsVerticalCenter,
     gsHorizontalCenter, gsElliptic, gsRectangle);
 
-{$IF CompilerVersion > 20.0} // Version geraten
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
-{$IFEND}
-
   THsGradientPanel = class(TCustomPanel)
   private
     OldX, OldY, OldLeft, OldTop: Integer;
@@ -578,7 +574,7 @@ end;
 
 procedure Register;
 begin
-  RegisterComponents('Hs', [THsGradientPanel]);
+  RegisterComponents('HickelSOFT', [THsGradientPanel]);
 end;
 
 end.

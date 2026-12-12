@@ -1,4 +1,4 @@
-unit hl_Log;
+Ôªøunit hl_Log;
 
 interface
 
@@ -38,7 +38,7 @@ var
   exePath: string;
   slTmp: TStringList;
 begin
-{$REGION 'Deprecated log dir Warnung einf¸gen'}
+{$REGION 'Deprecated log dir Warnung einf√ºgen'}
   result := '';
   exePath := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
   (* if Assigned(hclConfig) then
@@ -91,12 +91,10 @@ begin
     end;
   end;
 {$ENDREGION}
-  result := SysUtils.GetEnvironmentVariable('APPDATA');
+  result := SysUtils.GetEnvironmentVariable('LOCALAPPDATA');
   if result <> '' then
   begin
-    result := IncludeTrailingPathDelimiter(result) +
-      '..\Local\HickelSOFT\Logs\';
-    result := StringReplace(result, 'Roaming\..\', '', [rfIgnoreCase]);
+    result := IncludeTrailingPathDelimiter(result) + 'HickelSOFT\Logs\';
     ForceDirectories(result);
   end
   else
@@ -124,7 +122,7 @@ begin
     end;
 
     if not noAutoDetect and (Pos('\\', logfile) = 0) and // UNC Pfad
-      (Pos('..', logfile) = 0) and // Relativer Pfad auﬂerhalb bin\
+      (Pos('..', logfile) = 0) and // Relativer Pfad au√üerhalb bin\
       (Pos(':', logfile) = 0) and // Absoluter Pfad
       not FileExists(logfile) then
     begin
@@ -148,7 +146,7 @@ begin
     try
       AssignFile(logfile, _FileName);
       try
-        // TODO: Wenn die Datei sehr groﬂ wird, dann wird Append() sehr, sehr langsam! Deshalb sollte mit StringStreams gearbeitet werden. (Siehe SCC3)
+        // TODO: Wenn die Datei sehr gro√ü wird, dann wird Append() sehr, sehr langsam! Deshalb sollte mit StringStreams gearbeitet werden. (Siehe SCC3)
         if not FileExists(_FileName) then
           Rewrite(logfile)
         else
@@ -159,8 +157,8 @@ begin
       end;
     except
       // DM 29.02.2016
-      // Groﬂe Ausnahme: Wenn hier was fehlschl‰gt, ignorieren wir es.
-      // Denn Fehler in der Fehlerbehandlungsroutine (mit Logs) sind tˆdlich.
+      // Gro√üe Ausnahme: Wenn hier was fehlschl√§gt, ignorieren wir es.
+      // Denn Fehler in der Fehlerbehandlungsroutine (mit Logs) sind t√∂dlich.
       on E: EAbort do
       begin
         Abort;

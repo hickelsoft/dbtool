@@ -1,11 +1,11 @@
-unit hl_SqlServerProvider;
+ï»¿unit hl_SqlServerProvider;
 
 interface
 
-// gibt den NEUSTEN SQL-Provider zurück oder den Debug-Hartkodierten Provider
+// gibt den NEUSTEN SQL-Provider zurÃ¼ck oder den Debug-Hartkodierten Provider
 function SqlServerProvider(NoCache: boolean = false): string;
 
-// gibt den ÄLTESTEN SQL-Provider zurück
+// gibt den Ã„LTESTEN SQL-Provider zurÃ¼ck
 function SqlServerProviderCompat(NoCache: boolean = false): string;
 
 function ProviderIsInstalled(Provider: string): boolean;

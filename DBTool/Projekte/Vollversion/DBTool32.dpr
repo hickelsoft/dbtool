@@ -1,4 +1,4 @@
-program DBTool32;
+﻿program DBTool32;
 
 uses
   Forms,
@@ -25,7 +25,7 @@ uses
 {$R *.res}
 
 resourcestring
-  SDBToolTitle = 'Datenbankoberfl�che';
+  SDBToolTitle = 'Datenbankoberfläche';
 
 begin
   HS_SwitchLanguage;

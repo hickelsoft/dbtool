@@ -1,4 +1,4 @@
-unit OpenSqlDb;
+Ôªøunit OpenSqlDb;
 
 {$INCLUDE 'Globals.inc'}
 
@@ -39,7 +39,7 @@ implementation
 {$R *.DFM}
 
 uses
-  Globals, C_Database, hl_SqlServerProvider, ShellApi;
+  Globals, C_Database, hl_SqlServerProvider, ShellApi, hl.Utils;
 
 procedure TDLG_OpenSqlDb.FormShow(Sender: TObject);
 var
@@ -66,7 +66,6 @@ begin
 
   if FirstRun then
   begin
-
     if Modus_CORA_Verzeichnis then
     begin
       CoraClientConfXML := IncludeTrailingPathDelimiter
@@ -113,7 +112,7 @@ begin
 
   if not serverFound then
   begin
-    // Letzten ausgew‰hlten SQL-Server auslesen
+    // Letzten ausgew√§hlten SQL-Server auslesen
     aReg := TRegIniFile.Create(ConfigRegKey);
     try
       eServer.Text := aReg.ReadString('MRU', 'SqlServer', '');
@@ -234,7 +233,7 @@ procedure TDLG_OpenSqlDb.LbButton1Click(Sender: TObject);
 var
   aReg: TRegIniFile;
 resourcestring
-  SNoDatabaseSelected = 'Sie haben keine Datenbank ausgew‰hlt!';
+  SNoDatabaseSelected = 'Sie haben keine Datenbank ausgew√§hlt!';
 begin
   if FServerChanged and eServer.Focused then
   begin
@@ -246,7 +245,7 @@ begin
 
   if lbDatabases.ItemIndex <> -1 then
   begin
-    // Letzten ausgew‰hlten SQL-Server merken
+    // Letzten ausgew√§hlten SQL-Server merken
     aReg := TRegIniFile.Create(ConfigRegKey);
     try
       aReg.WriteString('MRU', 'SqlServer', eServer.Text); // do not localize

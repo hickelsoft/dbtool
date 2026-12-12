@@ -1,4 +1,4 @@
-unit MessaBox;
+ï»¿unit MessaBox;
 
 interface
 
@@ -15,9 +15,6 @@ type
 
   TBeforeExecute = procedure(ParamString: string) of object;
 
-{$IF CompilerVersion > 20.0} // Version geraten
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
-{$IFEND}
   TMessageBox = class(TComponent)
   private
     FCaption, FText: String;
@@ -75,11 +72,11 @@ procedure Register;
 implementation
 
 // Delphi 2007:
-// Für die Unit JclDebug muss JEDI Installiert sein (VCL_JEDI\Install.bat ausführen und Anweisungen folgen).
-// Manchmal, wenn er hier hängt, muss auch einfach nur Delphi neu gestartet werden.
-// dann im Projekt-Suchpfad einfügen: ..\VCL_JEDI\source\common und ..\VCL_JEDI\source\windows
+// FÃ¼r die Unit JclDebug muss JEDI Installiert sein (VCL_JEDI\Install.bat ausfÃ¼hren und Anweisungen folgen).
+// Manchmal, wenn er hier hÃ¤ngt, muss auch einfach nur Delphi neu gestartet werden.
+// dann im Projekt-Suchpfad einfÃ¼gen: ..\VCL_JEDI\source\common und ..\VCL_JEDI\source\windows
 // Delphi 12:
-// JEDI über GetIt PackageManager installieren. Im nachfolgenden Installer nicht vergessen "Only install selected" zu klicken, damit nur Delphi 12 bearbeitet wird.
+// JEDI Ã¼ber GetIt PackageManager installieren. Im nachfolgenden Installer nicht vergessen "Only install selected" zu klicken, damit nur Delphi 12 bearbeitet wird.
 uses
   Dialogs, DateUtils, ShellAPI, Math, JclDebug;
 
@@ -89,7 +86,7 @@ resourcestring
   StrWeitereInformatione = 'Weitere Informationen';
   StrKopierenInZwischen = 'Kopieren in Zwischenablage';
   StrDruckenSpeichern = 'Drucken / Speichern';
-  StrSchließen = 'Schließen';
+  StrSchlieÃŸen = 'SchlieÃŸen';
   StrInformation = 'Information';
   StrFehler = 'Fehler';
   StrFrage = 'Frage';
@@ -117,14 +114,14 @@ type
 
 procedure Register;
 begin
-  RegisterComponents('HS', [TMessageBox]);
+  RegisterComponents('HickelSOFT', [TMessageBox]);
 end;
 
 function HsShowMessage(sText: string; sCaption: string = '';
   mbStyle: TMBstyle = mbsInformation; mbButtons: TMBbuttons = mbbOk;
   AMoreInfoSL: TStrings = nil): Integer; overload;
 begin
-  // TODO: Prüfen, ob das irgendwelche Nebenwirkungen hätte
+  // TODO: PrÃ¼fen, ob das irgendwelche Nebenwirkungen hÃ¤tte
   // if Windows.GetCurrentThreadId <> System.MainThreadID then exit; // Webshop usw!
 
   sText := StringReplace(sText, '&', '&&', [rfReplaceAll]);
@@ -291,18 +288,18 @@ begin
       ForceForegroundWindow(Handle);
       BorderStyle := bsNone;
       ClientHeight := 163;
-      ClientWidth := 492; // Ursprünglich 392
+      ClientWidth := 492; // UrsprÃ¼nglich 392
       OnKeyDown := MessageBoxKeyDown;
       KeyPreview := True;
       if Assigned(Application.MainForm) then
       begin
         if Application.MainForm.Position = poScreenCenter then
         begin
-          // TODO: Das ist ein notbehelfmäßiger Fix und eigentlich falsch
-          // Bei Touch-Screens ist eine Warnmeldung, die vor dem Öffnen des
+          // TODO: Das ist ein notbehelfmÃ¤ÃŸiger Fix und eigentlich falsch
+          // Bei Touch-Screens ist eine Warnmeldung, die vor dem Ã–ffnen des
           // Mainforms erscheint total verschoben und nicht bildschirmmittig.
           // Da das Programm (Wartung.exe oder Fernwartung.exe) gerade im OnShow ist,
-          // kann ich nicht prüfen, ob das Fenster bereits sichtbar ist oder nicht.
+          // kann ich nicht prÃ¼fen, ob das Fenster bereits sichtbar ist oder nicht.
           Application.MainForm.Left := 0;
           Application.MainForm.Top := 0;
         end;
@@ -388,7 +385,7 @@ begin
       Transparent := True;
       Left := 68;
       Top := 8;
-      Width := 400; // Ursprünglich 300
+      Width := 400; // UrsprÃ¼nglich 300
       Height := 92;
       Caption := StringReplace(FText, '&', '&&', [rfReplaceAll]);
       PopupMenu := pmPopupMenu;
@@ -546,7 +543,7 @@ var
 begin
   DLG_MoreInfoForm := TDLG_MoreInfoForm.Create(AOwner);
   try
-    // TODO: Form vergrößerbar machen?
+    // TODO: Form vergrÃ¶ÃŸerbar machen?
     DLG_MoreInfoForm.BorderStyle := bsSizeable;
     DLG_MoreInfoForm.BorderIcons := [biSystemMenu, biMaximize];
     DLG_MoreInfoForm.ClientHeight := 450;
@@ -590,7 +587,7 @@ begin
     DLG_MoreInfoForm.DruckenSpeichern.Parent := DLG_MoreInfoForm.Panel1;
     DLG_MoreInfoForm.DruckenSpeichern.Align := alLeft;
     DLG_MoreInfoForm.DruckenSpeichern.Width := 130;
-    DLG_MoreInfoForm.DruckenSpeichern.Caption := StrSchließen;
+    DLG_MoreInfoForm.DruckenSpeichern.Caption := StrSchlieÃŸen;
     DLG_MoreInfoForm.DruckenSpeichern.OnClick :=
       DLG_MoreInfoForm.SchliessenKlick;
 
@@ -607,7 +604,7 @@ end;
 
 constructor TDLG_MoreInfoForm.Create(AOwner: TComponent);
 begin
-  // TCustomForm.Create können wir nicht verwenden, da der eine Resource laden möchte, wenn es eine TForm-Ableitung ist (und kein unabgeleitetes TForm)
+  // TCustomForm.Create kÃ¶nnen wir nicht verwenden, da der eine Resource laden mÃ¶chte, wenn es eine TForm-Ableitung ist (und kein unabgeleitetes TForm)
   GlobalNameSpace.BeginWrite;
   try
     CreateNew(AOwner);
@@ -616,7 +613,7 @@ begin
   end;
 end;
 
-// Wir können nicht die Funktion von hl.Utils.pas nehmen, da es sonst ein Package-Konflikt gibt
+// Wir kÃ¶nnen nicht die Funktion von hl.Utils.pas nehmen, da es sonst ein Package-Konflikt gibt
 function GetTempDir: string;
 var
   Dir: string;
@@ -634,7 +631,7 @@ begin
   result := IncludeTrailingPathDelimiter(result);
 end;
 
-// Wir können ChangeFSRedirection() nicht verwenden, da das in hl.Utils ist.
+// Wir kÃ¶nnen ChangeFSRedirection() nicht verwenden, da das in hl.Utils ist.
 Function Wow64DisableWow64FsRedirection(Var Wow64FsEnableRedirection: LongBool)
   : LongBool; StdCall;
   External 'Kernel32.dll' Name 'Wow64DisableWow64FsRedirection';
@@ -650,7 +647,7 @@ begin
   LogFile := IncludeTrailingPathDelimiter(GetTempDir) + 'CORA_WeitereInformationen.txt';
   Memo1.Lines.SaveToFile(LogFile);
 
-  // Ich mache das hier so, weil wir ShellExecute64() in hl.Utils nicht von diesem Package aus verwenden dürfen
+  // Ich mache das hier so, weil wir ShellExecute64() in hl.Utils nicht von diesem Package aus verwenden dÃ¼rfen
   Wow64DisableWow64FsRedirection(Wow64FsEnableRedirection);
   try
     ShellExecute(0, 'open', pChar(LogFile), '', '', SW_NORMAL);

@@ -1,4 +1,4 @@
-unit DateiNeu;
+﻿unit DateiNeu;
 
 {$INCLUDE 'Globals.inc'}
 
@@ -76,7 +76,7 @@ resourcestring
   SDatabaseName = 'Datenbankname';
   SNew = 'Neu';
   SMySqlExperimental =
-    'Die MySQL-Unterst�tzung befindet sich noch im Experimentalstadium. Der Datenzugriff funktioniert, ist aber noch nicht so stabil wie bei den anderen Datenbankservern.';
+    'Die MySQL-Unterstützung befindet sich noch im Experimentalstadium. Der Datenzugriff funktioniert, ist aber noch nicht so stabil wie bei den anderen Datenbankservern.';
 begin
   case rgTyp.ItemIndex of
     0:

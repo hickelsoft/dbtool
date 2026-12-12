@@ -34,10 +34,6 @@ function checkPascalFile($filePath) {
 
 	if (strpos($filePath, '/VCL_') !== false) return;
 	if (strpos($filePath, 'ABGESCHALTETE') !== false) return;
-	if (strpos($filePath, 'BetterADODataSet.pas') !== false) return;
-	if (strpos($filePath, 'PerlRegEx.pas') !== false) return;
-	if (strpos($filePath, '/pcre.pas') !== false) return;
-	if (strpos($filePath, 'schnellere Localization (F7, F8)') !== false) return;
 
     $content = file_get_contents($filePath);
 
@@ -61,6 +57,13 @@ function checkPascalFile($filePath) {
 	  echo $filePath."\n";
 
 	  $content = str_ireplace('on E: EAbort do', 'on E: EAbort do{60208}', $content);
+	  file_put_contents($filePath, $content);
+
+	}
+	if (substri_count($content, 'on E2: EAbort do') != substri_count($content, 'on E2: Exception do')) {
+	  echo $filePath."\n";
+
+	  $content = str_ireplace('on E2: EAbort do', 'on E2: EAbort do{60208}', $content);
 	  file_put_contents($filePath, $content);
 
 	}
@@ -110,7 +113,7 @@ foreach ($files as $file) {
 
 }
 
-echo "Fertig.";
+echo "Fertig.\n";
 
 function substri_count($haystack, $needle)
 {

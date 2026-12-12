@@ -3,9 +3,8 @@
 $files = array_merge(
   glob('c:/SVN/VTS_CMDB2/trunk/*.pas'),
   glob('c:/SVN/VTS_CMDB2/trunk/*.dpr'),
-  glob('c:/SVN/VTS_Decoder/Decoder50/*.pas'),
-  glob('c:/SVN/VTS_Decoder/Decoder50/*.dpr'),
-
+  glob('c:/SVN/VTS_Decoder/Decoder5x/*.pas'),
+  glob('c:/SVN/VTS_Decoder/Decoder5x/*.dpr'),
 
   glob('c:/SVN/Delphi/*.pas'),
   glob('c:/SVN/Delphi/*/*.pas'),
@@ -33,9 +32,9 @@ foreach ($files as $pas_file) {
 	$dfm_file = str_ireplace('.pas', '.dfm', $pas_file);
 	if (!file_exists($dfm_file)) continue;
 
-	if (strpos($dfm_file,'VCL_CRW11')) continue;
-	if (strpos($dfm_file,'VCL_WOLL2WOLL')) continue;
-	if (strpos($dfm_file,'ZZ___ABGESCHALTETE')) continue;
+	if (stripos($dfm_file,'VCL_CRW11/Delphi/')) continue; // fixed in DelphiNew
+	if (stripos($dfm_file,'VCL_WOLL2WOLL')) continue; // TODO: code reparieren, dann diese regel entfernen
+	if (stripos($dfm_file,'ZZ___ABGESCHALTETE')) continue; // TODO: code reparieren, dann diese regel entfernen
 
 	$dfm = file_get_contents($dfm_file);
 
@@ -67,14 +66,14 @@ foreach ($files as $pas_file) {
 				// HS_Info2/Src/Haupt.pas
 				if ((basename($pas_file) == 'Haupt.pas') && ($a == 'F6KeyEvent')) continue;
 
-				echo "$pas_file : $a\n";
+				echo str_replace('/', '\\', $pas_file)." : $a\n";
 			}
 		}
 	}
 
 }
 
-echo "Fertig.";
+echo "Fertig.\n";
 
 # ---
 

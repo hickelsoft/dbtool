@@ -1,4 +1,4 @@
-unit hl_Printer_Bon;
+ï»¿unit hl_Printer_Bon;
 
 interface
 
@@ -38,7 +38,7 @@ uses
   StrUtils, Drucker;
 
 resourcestring
-  StrCORAplusKassenlade = 'CORAplus Kassenlade öffnen';
+  StrCORAplusKassenlade = 'CORAplus Kassenlade Ã¶ffnen';
   StrCORAplusBonSchneid = 'CORAplus Bon schneiden';
   StrCORAplusBondrucker = 'CORAplus Bondrucker Befehl';
 
@@ -57,7 +57,11 @@ begin
   Refresh; // Muss sein, da sonst nach dem CRPE1-Druck des kassenbons diese Funktionen nicht mehr laufen......
   PrinterName := aPrinterName;
 
+  {$IFDEF UNICODE}
+  if CharInSet(aCommand, ['a' .. 'e', 'A' .. 'E']) then
+  {$ELSE}
   if aCommand in ['a' .. 'e', 'A' .. 'E'] then
+  {$ENDIF}
     Title := StrCORAplusKassenlade
   else if aCommand = 'P' then
     Title := StrCORAplusBonSchneid
@@ -65,9 +69,9 @@ begin
     Title := StrCORAplusBondrucker;
 
   iNoFeedNoCutSchachtIndex := PaperSources.IndexOf('Document[NoFeed,NoCut]');
-  // ACHTUNG! DIESE SCHÄCHTE GIBT AB TREIBER VERSION 5 NICHT MEHR!!!
+  // ACHTUNG! DIESE SCHÃ„CHTE GIBT AB TREIBER VERSION 5 NICHT MEHR!!!
   if iNoFeedNoCutSchachtIndex >= 0 then
-  // Drucken ohne "Schnipsel" ist daher nur noch über EpsStmApi.dll möglich (das ab Treiber 6 als separater Download erhältlich ist)
+  // Drucken ohne "Schnipsel" ist daher nur noch Ã¼ber EpsStmApi.dll mÃ¶glich (das ab Treiber 6 als separater Download erhÃ¤ltlich ist)
     PaperSourceIndex := iNoFeedNoCutSchachtIndex // (Ticket 58437)
   else
     PaperSourceIndex := aSchachtIndex;
@@ -81,14 +85,14 @@ begin
   if ContainsText(PrinterName, 'Samsung') or ContainsText(PrinterName, 'Bixolon') or ContainsText(PrinterName, 'Metapace')
   then
     Canvas.Font.Name :=
-      'FontControl' { Control Function Font Name für Bixolon / Samsung SRP 350 }
+      'FontControl' { Control Function Font Name fÃ¼r Bixolon / Samsung SRP 350 }
   else if ContainsText(PrinterName, 'Epson') then
     Canvas.Font.Name :=
-      'control' { Control Function Font Name für Epson TM-T88 }
+      'control' { Control Function Font Name fÃ¼r Epson TM-T88 }
   else
     Canvas.Font.Name := 'control'; { Keine Ahnung }
 
-  // Anm.: Die Commands (a..e, A..E, P) für Samsung sind die gleichen wie beim Epson, siehe
+  // Anm.: Die Commands (a..e, A..E, P) fÃ¼r Samsung sind die gleichen wie beim Epson, siehe
   // ftp://ftp.t-innova.com/Drivers/Impresoras/Samsung/v3.1.5/Manual/Windows%20Driver%20Manual.pdf
   Canvas.TextOut(0, 0, aCommand);
   EndDoc;

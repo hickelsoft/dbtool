@@ -1,4 +1,4 @@
-unit ProgrDlg;
+ï»¿unit ProgrDlg;
 
 interface
 
@@ -10,10 +10,6 @@ var
   OpenedProgressDlgs: integer = 0;
 
 type
-{$IF CompilerVersion > 20.0} // Version geraten
-  [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
-{$IFEND}
-
   TProgressDlg = class(TComponent)
   private
     mOwner: TComponent;
@@ -21,7 +17,7 @@ type
     FMax: Int64;
     FShowTime: boolean;
 
-{$REGION 'Werte für das aktuell geöffnete Fenster, sonfern vorhanden'}
+{$REGION 'Werte fÃ¼r das aktuell geÃ¶ffnete Fenster, sonfern vorhanden'}
     FCurWindowOpenedHalfModal: boolean;
     mc: TModalContext; // nur wenn FHalfModal=true
 {$ENDREGION}
@@ -86,7 +82,7 @@ resourcestring
 
 procedure Register;
 begin
-  RegisterComponents('HS', [TProgressDlg]);
+  RegisterComponents('HickelSOFT', [TProgressDlg]);
 end;
 
 constructor TProgressDlg.Create(aOwner: TComponent);
@@ -169,7 +165,7 @@ begin
 
   Dec(OpenedProgressDlgs);
 
-  // TODO: Design62_ZeichneHintergrundschrift wird nicht ausgeführt... warum?!
+  // TODO: Design62_ZeichneHintergrundschrift wird nicht ausgefÃ¼hrt... warum?!
   (*
     if Assigned(Application) and Assigned(Application.MainForm) then
     begin
@@ -252,21 +248,21 @@ begin
     DLG_Statusanzeige.Position := FPosition;
 
     (*
-      Dieser Code sorgt dafür, dass die Restzeit-Anzeige aktualisiert wird.
-      Der Timer funktioniert leider NICHT eigenständig, da der Mainthread (in dem auch der
+      Dieser Code sorgt dafÃ¼r, dass die Restzeit-Anzeige aktualisiert wird.
+      Der Timer funktioniert leider NICHT eigenstÃ¤ndig, da der Mainthread (in dem auch der
       Warten-Dialog untergebracht ist) normalerweise ausgelastet ist (es sei denn, man
       macht Thread-Programmierung).
-      Das Aktivieren von ProcessMessages würde das Problem lösen, und man könnte auch
+      Das Aktivieren von ProcessMessages wÃ¼rde das Problem lÃ¶sen, und man kÃ¶nnte auch
       das Warten-Fenter dann per Drag'n'Drop verschieben, ABER der Nachteil ist, dass
-      man mit CORA arbeiten könnte und Dinge verstellen kann, weswegen z.B. eine
-      Auswertung fehlschlagen würde.
+      man mit CORA arbeiten kÃ¶nnte und Dinge verstellen kann, weswegen z.B. eine
+      Auswertung fehlschlagen wÃ¼rde.
       Daher verwenden wir kein ProcessMessages, sondern stupsen den Timer automatisch an.
       -- DM 30.03.2016
 
       TODO: Hier gibt es aber trotzdem noch Probleme:
-      1. Wenn ein Tick länger dauert als der TimerRestzeit, wird die Zeit nicht im korrekten Interval aktualisiert
+      1. Wenn ein Tick lÃ¤nger dauert als der TimerRestzeit, wird die Zeit nicht im korrekten Interval aktualisiert
       2. Da kein ProcessMessages gemacht wird, wird das Fenster milchig, da Windows davon ausgeht, dass die Anwendung nicht reagiert
-      ==> Besser wäre also ProcessMessages, aber dann den Dialog in einen ModalDialog ändern!
+      ==> Besser wÃ¤re also ProcessMessages, aber dann den Dialog in einen ModalDialog Ã¤ndern!
       ==> Wurde mit dem HalfModalMode zum Teil erreicht...
     *)
 

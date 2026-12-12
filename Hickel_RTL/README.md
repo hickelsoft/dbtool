@@ -9,6 +9,7 @@ However, the following units are excluded from the Open Source release due to th
 - HICKEL_RTL\Lib\Src\hl_HSK.pas
 - HICKEL_RTL\Lib\Src\hl_Lizenz.pas
 - HICKEL_RTL\Lib\Src\HS_Mitteilung.pas
+- HICKEL_RTL\Lib\Src\HS_Fernwartung_Server.pas
 
 These proprietary HickelSOFT-specific integration units are replaced with stub implementations in community builds.
 
@@ -28,3 +29,6 @@ This unit is responsible for communication between customer systems and the Hick
 The underlying communication mechanisms are proprietary and confidential, and are therefore not included in the Open Source release of DBTool.
 Only a small number of HickelSOFT products use this functionality, and DBTool is not among them.
 Please note that neither the official DBTool build nor community builds communicate with the HickelSOFT server, with the sole exception of the update check mechanism, which is not part of HS_Mitteilung.pas.
+
+### HS_Fernwartung_Server.pas
+Can be used for custom RustDesk servers. For OSS, use the public servers.

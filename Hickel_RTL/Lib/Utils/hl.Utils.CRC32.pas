@@ -1,4 +1,4 @@
-unit hl.Utils.CRC32;
+ï»¿unit hl.Utils.CRC32;
 
 interface
 
@@ -71,7 +71,7 @@ begin
         aMemStream.Clear;
         aMemStream.CopyFrom(AStream, AStream.Size - AStream.Position);
       end;
-      // Beräkna CRC:n för blocket...
+      // BerÃ¤kna CRC:n fÃ¶r blocket...
       aMemStream.Seek(0, soFromBeginning);
       while aMemStream.Position < aMemStream.Size do
       begin
