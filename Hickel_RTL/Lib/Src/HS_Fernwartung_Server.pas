@@ -7,7 +7,9 @@ interface
 
 type
   TRustdeskServer = record
-    CustomServer: string;
+    Signal: string;
+    Relay: string;
+    Api: string;
     PublicKey: string;
   end;
 
@@ -18,7 +20,9 @@ implementation
 function HS_GetRustDeskServerInfo: TRustdeskServer;
 begin
   // Use public RustDesk servers for OSS release
-  result.CustomServer := '';
+  result.Signal := '';
+  result.Relay := '';
+  result.Api := '';
   result.PublicKey := '';
 end;
 

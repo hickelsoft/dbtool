@@ -8,11 +8,12 @@ procedure HS_FernwartungStarten;
 implementation
 
 uses
-  Windows, SysUtils, ProgrDlg, hl.Utils, hl.Utils.Web, Classes,
+  Windows, SysUtils, ProgrDlg, hl.Utils, hl.Utils.Web, Classes, MessaBox,
   ShellAPI, StrUtils, HS_Auth, Registry, DateUtils, HS_Fernwartung_Server,
-  System.JSON,
+  System.JSON, Controls,
   System.IniFiles,
   System.Generics.Collections,
+  System.NetEncoding,
   System.Net.HttpClientComponent,
   System.Net.HttpClient,
   System.Net.URLClient;
@@ -25,59 +26,19 @@ type
   end;
 
 resourcestring
+  SFernwartung = 'Fernwartung';
+  SFrageAktualisieren = 'Die installierte Fernwartungssoftware ist veraltet und muss aktualisiert werden. Jetzt aktualisieren?';
   SDownloading = 'Herunterladen...';
   SCannotGetVersionInfo = 'GitHub Versionsinfo kann nicht heruntergeladen werden';
   SCannotCreateDir = 'Verzeichnis "%s" kann nicht angelegt werden';
   SAufrufFehlgeschlagen = 'Aufruf fehlgeschlagen (Code %d)';
   SAuthenticodeFailed = 'Signaturprüfung fehlgeschlagen';
+  SHttpError = 'HTTP Fehler: %s';
 
-function _QuoteWindowsArg(const A: string): string;
+procedure _Aufrufen(exeName: string; adminMode: TAdminMode; const ParamStrs: string);
 var
-  I: Integer;
-  BackslashCount: Integer;
-begin
-  Result := '"';
-  BackslashCount := 0;
-
-  for I := 1 to Length(A) do
-    case A[I] of
-      '\':
-        Inc(BackslashCount);
-
-      '"':
-        begin
-          Result := Result +
-            StringOfChar('\', BackslashCount * 2 + 1) + '"';
-          BackslashCount := 0;
-        end;
-    else
-      begin
-        if BackslashCount > 0 then
-          Result := Result + StringOfChar('\', BackslashCount);
-
-        Result := Result + A[I];
-        BackslashCount := 0;
-      end;
-    end;
-
-  Result := Result +
-    StringOfChar('\', BackslashCount * 2) + '"';
-end;
-
-procedure _Aufrufen(exeName: string; adminMode: TAdminMode);
-var
-  i: integer;
-  ParamStrs: string;
   ec: UInt64;
 begin
-  // Rustdesk Auto-Update downloads Fernwartung.exe and runs it as --update
-  // we will pass through the paramter
-  ParamStrs := '';
-  for i := 1 to ParamCount do
-  begin
-    ParamStrs := ParamStrs + ' ' + _QuoteWindowsArg(ParamStr(i));
-  end;
-
   if AdminMode = amNormal then
   begin
     // AdminMode 0 = Run normally without UAC
@@ -173,12 +134,10 @@ function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
     Asset: TJSONObject;
     I: Integer;
     DownloadURL: string;
-  resourcestring
-    SHttpError = 'HTTP Fehler: %s';
   begin
     Http := TNetHTTPClient.Create(nil);
     try
-      Http.UserAgent := 'hs-rustdesk-updater/1.0';
+      Http.UserAgent := 'hs-rustdesk-updater/1.0'; // do not localize
 
       Response := Http.Get(
         'https://api.github.com/repos/rustdesk/rustdesk/releases/latest' // do not localize
@@ -226,7 +185,7 @@ function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
     end;
   end;
 
-  function ReadIniVi(const IniFileName: string): TRustDeskVersionInfo;
+  function ReadIniVersionInfo(const IniFileName: string): TRustDeskVersionInfo;
   var
     ini: TMemIniFile;
   begin
@@ -241,7 +200,7 @@ function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
     end;
   end;
 
-  procedure WriteIniVi(const IniFileName: string; vi: TRustDeskVersionInfo);
+  procedure WriteIniVersionInfo(const IniFileName: string; vi: TRustDeskVersionInfo);
   var
     ini: TMemIniFile;
   begin
@@ -256,25 +215,66 @@ function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
   end;
 
 var
-  tmp, tempFile, targetFile: string;
+  dir, tempFile, targetFile: string;
   pgd: TProgressDlg;
   vi: TRustDeskVersionInfo;
   verCacheFile: string;
   srv: TRustdeskServer;
 begin
-  tmp := SysUtils.GetEnvironmentVariable('LOCALAPPDATA') + '\HickelSOFT\Fernwartung\'; // do not localize
-  if not ForceDirectories(tmp) then
-    raise Exception.CreateFmt(SCannotCreateDir, [tmp]);
+  {$REGION 'Verzeichnis bestimmen'}
+  dir := '';
+  {$REGION 'Versuch: C:\CORAplus (falls vorhanden)'}
+  if dir = '' then
+  begin
+    dir := 'C:\CORAplus';
+    if not DirectoryExists(dir) then
+      dir := '';
+  end;
+  {$ENDREGION}
+  {$REGION 'Versuch: C:\CORA2012 (falls vorhanden)'}
+  if dir = '' then
+  begin
+    dir := 'C:\CORA2012';
+    if not DirectoryExists(dir) then
+      dir := '';
+  end;
+  {$ENDREGION}
+  {$REGION 'Versuch: C:\rustdesk.tmp (erstellen)'}
+  if dir = '' then
+  begin
+    try
+      dir := 'C:\rustdesk.tmp';
+      if not DirectoryExists(dir) and not CreateDir(dir) then
+        dir := '';
+    except
+      dir := '';
+    end;
+  end;
+  {$ENDREGION}
+  {$REGION 'Versuch: %LocalAppData%\HickelSOFT\Fernwartung (erstellen)'}
+  if dir = '' then
+  begin
+    try
+      dir := SysUtils.GetEnvironmentVariable('LOCALAPPDATA') + '\HickelSOFT\Fernwartung\'; // do not localize
+      if not ForceDirectories(dir) then
+        raise Exception.CreateFmt(SCannotCreateDir, [dir]);
+    except
+      dir := '';
+    end;
+  end;
+  {$ENDREGION}
+  {$ENDREGION}
 
-  verCacheFile := tmp + 'rustdesk-' + _RustDeskArchitecture + '-versioninfo.ini'; // do not localize
+  {$REGION 'Versionsinfo runterladen oder aus Cache holen'}
+  verCacheFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-versioninfo.ini'; // do not localize
   if not forceFreshDownload and FileExists(verCacheFile) and not _IsFileOlderThan12Hours(verCacheFile) then
   begin
     // Cache verwenden, ggf. runterladen
     try
-      vi := ReadIniVi(verCacheFile);
+      vi := ReadIniVersionInfo(verCacheFile);
     except
       vi := GetRustDeskLatestVersionInfo;
-      WriteIniVi(verCacheFile, vi);
+      WriteIniVersionInfo(verCacheFile, vi);
     end;
   end
   else
@@ -282,20 +282,56 @@ begin
     // Neu runterladen, ggf. Cache verwenden
     try
       vi := GetRustDeskLatestVersionInfo;
-      WriteIniVi(verCacheFile, vi);
+      WriteIniVersionInfo(verCacheFile, vi);
     except
-      vi := ReadIniVi(verCacheFile)
+      vi := ReadIniVersionInfo(verCacheFile)
     end;
   end;
+  {$ENDREGION}
 
   srv := HS_GetRustDeskServerInfo;
 
-  tempFile := tmp + 'rustdesk-' + _RustDeskArchitecture + '-download-' + GUIDToString(TGUID.NewGuid) + '.exe'; // do not localize
-  if (srv.CustomServer <> '') and (srv.PublicKey <> '') then
-    targetFile := tmp + 'rustdesk-' + _RustDeskArchitecture + '-' + vi.Version + '-host=' + srv.CustomServer + ',key=' + srv.PublicKey + ',.exe' // do not localize
-  else
-    targetFile := tmp + 'rustdesk-' + _RustDeskArchitecture + '-' + vi.Version + '.exe'; // do not localize
+  tempFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-download-' + GUIDToString(TGUID.NewGuid) + '.exe'; // do not localize
 
+  {$REGION 'targetFile (Dateiname mit Serverinfos) bestimmen'}
+  targetFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-' + vi.Version; // do not localize
+  targetFile := targetFile + '--' +
+    StringReplace(
+      StringReplace(
+        StringReplace(
+          ReverseString(
+            TNetEncoding.Base64.Encode(
+              '{"host":"' + srv.Signal + // do not localize
+              '","relay":"' + srv.Relay + // do not localize
+              '","api":"' + srv.Api + // do not localize
+              '","key":"' + srv.PublicKey + '"}' // do not localize
+            )
+          ),
+          #13, '', [rfReplaceAll]
+        ),
+        #10, '', [rfReplaceAll]
+      ),
+      '=', '', [rfReplaceAll]
+    ) + '--'; // do not localize
+  targetFile := targetFile + '.exe'; // do not localize
+
+  if Length(targetFile) > MAX_PATH then
+  begin
+    // Falls nicht genügend platz da ist, andere Struktur verwenden. Die kann aber keinen HTTPS API Server (weil wir keinen Doppelpunkt kodieren können!)
+    targetFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-' + vi.Version; // do not localize
+    if srv.Signal <> '' then
+      targetFile := targetFile + '-host=' + srv.Signal + ','; // do not localize
+    if srv.Relay <> '' then
+      targetFile := targetFile + '-relay=' + srv.Relay + ','; // do not localize
+    if (srv.Api <> '') and (Pos(':',srv.Api) = 0) then
+      targetFile := targetFile + '-api=' + srv.Api + ','; // do not localize
+    if srv.PublicKey <> '' then
+      targetFile := targetFile + '-key=' + srv.PublicKey + ','; // do not localize
+    targetFile := targetFile + '.exe'; // do not localize
+  end;
+  {$ENDREGION}
+
+  {$REGION 'Ggf. runterladen'}
   if forceFreshDownload or not FileExists(targetFile) or not VerifyAuthenticode(targetFile) then
   begin
     pgd := TProgressDlg.Create(nil);
@@ -312,6 +348,7 @@ begin
       DeleteFile(PChar(tempFile));
     end;
   end;
+  {$ENDREGION}
 
   result := targetFile;
 end;
@@ -346,6 +383,48 @@ begin
   end;
 end;
 
+function FileContainsAnsiString(const FileName: string; const SearchText: AnsiString): Boolean;
+var
+  FS: TFileStream;
+  Buffer: TBytes;
+  SearchBytes: TBytes;
+  I, J: Integer;
+  Found: Boolean;
+begin
+  Result := False;
+
+  if SearchText = '' then
+    Exit;
+
+  FS := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
+  try
+    SetLength(Buffer, FS.Size);
+    if FS.Size > 0 then
+      FS.ReadBuffer(Buffer[0], Length(Buffer));
+
+    SearchBytes := TEncoding.ANSI.GetBytes(string(SearchText));
+
+    for I := 0 to Length(Buffer) - Length(SearchBytes) do
+    begin
+      Found := True;
+
+      for J := 0 to Length(SearchBytes) - 1 do
+      begin
+        if Buffer[I + J] <> SearchBytes[J] then
+        begin
+          Found := False;
+          Break;
+        end;
+      end;
+
+      if Found then
+        Exit(True);
+    end;
+  finally
+    FS.Free;
+  end;
+end;
+
 procedure HS_FernwartungStarten;
 var
   localExe: string;
@@ -365,20 +444,34 @@ begin
     // Oder durch das Auto-Update im System-Service, dann sind die Pfade wie folgt:
     // C:\WINDOWS\SystemTemp\rustdesk-1.4.3-x86_64.exe --update
     // C:\Windows\System32\config\systemprofile\AppData\Local\HickelSOFT\Fernwartung\Update-2025-10-22-21-29-01\rustdesk-hickelsoft-win64.zip.tmp
-    _Aufrufen(_GetDownloadedRustDesk(true), amAdmin); // Hinweis: "--update" wird weitergereicht
+    _Aufrufen(_GetDownloadedRustDesk(true), amAdmin, '--update'); // do not localize
   end
   else
   begin
     localExe := _RustDeskInstalledExeName;
     if localExe <> '' then
     begin
+      if FileContainsAnsiString(localExe, 'HickelSOFT') and // do not localize
+         (HsShowMessage(SFrageAktualisieren, SFernwartung, mbsQuestion, mbbYesNo) = mrYes) then
+      begin
+        // Legacy HickelSOFT Edition ersetzen
+        try
+          _Aufrufen(_GetDownloadedRustDesk(true), amAdmin, '--update'); // do not localize
+          Sleep(15000); // Warten, da nach "Update successful" kein Fenster aufgeht...
+        except
+          on E: EAbort do Abort;
+          on E: Exception do;
+        end;
+      end;
+
       // Dieser Schritt ist nowendig, da ab RustDesk 1.4.7 nur der IPC nur noch
       // möglich ist, wenn beide EXE Dateien der selbe Pfad sind.
       // https://github.com/rustdesk/rustdesk/issues/15398
       // Aus diesem Grund müssen wir die installierte EXE und nicht mehr die
       // portable EXE aufrufen. Die portable EXE wird nur noch runtergeladen,
-      // wenn der Update-Befehl über den RustDesk-Updater angesteuert wird.
-      _Aufrufen(localExe, amNormal);
+      // wenn der Update-Befehl über den RustDesk-Updater angesteuert wird
+      // oder kein RustDesk installiert ist.
+      _Aufrufen(localExe, amNormal, '');
     end
     else
     begin
@@ -398,7 +491,7 @@ begin
         mode := amTryAdmin
       else
         mode := amNormal;
-      _Aufrufen(_GetDownloadedRustDesk(false), mode);
+      _Aufrufen(_GetDownloadedRustDesk(false), mode, '');
     end;
   end;
 end;
