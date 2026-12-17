@@ -528,6 +528,8 @@ procedure ThlDatenbank.CreateStandard(Datenbank, Server: string;
     sqlConnStr := sqlConnStr + 'Data Source=' + StringReplace(Server, '127.0.0.1', 'localhost', [rfReplaceAll]) + ';';
 
     // Neue Parameter (RH 23.11.2026)
+    // Entfernt (DM 17.12.2026): Verursacht Fehler "Unbekanntes Attribut" auf manchen Computern! (Ticket 65613)
+    (*
     if not(AnmeldungAlsBenutzer) then
       sqlConnStr := sqlConnStr + 'Encrypt=True;' // NTAuth
     else
@@ -535,6 +537,7 @@ procedure ThlDatenbank.CreateStandard(Datenbank, Server: string;
     sqlConnStr := sqlConnStr + 'Connection Lifetime=60;';
     sqlConnStr := sqlConnStr + 'ConnectRetryCount=2;';
     sqlConnStr := sqlConnStr + 'ConnectRetryInterval=2;';
+    *)
 
     sqlConnStr := Copy(sqlConnStr, 1, Length(sqlConnStr)-1);
 
@@ -1716,6 +1719,7 @@ constructor ThlDatenbank.Create(ConnStr: string; Isolated: boolean = false;
   AConnectionTimeout: integer = 0);
 begin
   inherited Create;
+
   CreateIndiv(ConnStr, AConnectionTimeout);
   if (Isolated) then
     mConnection.IsolationLevel := ilIsolated;

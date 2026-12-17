@@ -111,6 +111,9 @@ contains
   hl.Datenbank in 'Lib\Datenbank\hl.Datenbank.pas',
   hl.Utils.Gui in 'Lib\Utils\hl.Utils.Gui.pas',
   hl_HSK in 'Lib\Src\hl_HSK.pas',
-  HS_Fernwartung_Server in 'Lib\Src\HS_Fernwartung_Server.pas';
+  HS_Fernwartung_Server in 'Lib\Src\HS_Fernwartung_Server.pas',
+  hl.Utils.RustDeskDownloader in 'Lib\Utils\hl.Utils.RustDeskDownloader.pas',
+  hl.Utils.RustDeskEd25519 in 'Lib\Utils\hl.Utils.RustDeskEd25519.pas',
+  hl.Utils.RustDeskMetadataVerifier in 'Lib\Utils\hl.Utils.RustDeskMetadataVerifier.pas';
 
 end.

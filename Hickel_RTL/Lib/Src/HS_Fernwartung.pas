@@ -10,6 +10,7 @@ implementation
 uses
   Windows, SysUtils, ProgrDlg, hl.Utils, hl.Utils.Web, Classes, MessaBox,
   ShellAPI, StrUtils, HS_Auth, Registry, DateUtils, HS_Fernwartung_Server,
+  hl.Utils.RustDeskDownloader,
   System.JSON, Controls,
   System.IniFiles,
   System.Generics.Collections,
@@ -22,20 +23,21 @@ type
   TAdminMode = (amNormal, amTryAdmin, amAdmin);
   TRustDeskVersionInfo = record
     Version: string;
-    DownloadURL: string;
+    MetadataUrl: string;
+    MetadataSigUrl: string;
   end;
 
 resourcestring
   SFernwartung = 'Fernwartung';
-  SFrageAktualisieren = 'Die installierte Fernwartungssoftware ist veraltet und muss aktualisiert werden. Jetzt aktualisieren?';
+  SFrageAktualisieren = 'Die installierte HickelSOFT-Fernwartungssoftware ist veraltet und muss aktualisiert werden. Jetzt aktualisieren?';
   SDownloading = 'Herunterladen...';
   SCannotGetVersionInfo = 'GitHub Versionsinfo kann nicht heruntergeladen werden';
   SCannotCreateDir = 'Verzeichnis "%s" kann nicht angelegt werden';
   SAufrufFehlgeschlagen = 'Aufruf fehlgeschlagen (Code %d)';
-  SAuthenticodeFailed = 'Signaturprüfung fehlgeschlagen';
+  SSignatureFailed = 'Signaturprüfung fehlgeschlagen';
   SHttpError = 'HTTP Fehler: %s';
 
-procedure _Aufrufen(exeName: string; adminMode: TAdminMode; const ParamStrs: string);
+procedure _Aufrufen(const exeName: string; adminMode: TAdminMode; const ParamStrs: string);
 var
   ec: UInt64;
 begin
@@ -112,14 +114,10 @@ end;
 
 function _RustDeskArchitecture: string;
 begin
-  {$IFDEF CPUARM64}
-  Result := 'arm64'; // do not localize
-  {$ELSE}
   if WindowsBits = 32 then
     Result := 'x86' // do not localize
   else
     Result := 'x64'; // do not localize
-  {$ENDIF}
 end;
 
 function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
@@ -161,9 +159,7 @@ function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
         begin
           Asset := Assets.Items[I] as TJSONObject;
 
-          if ((_RustDeskArchitecture = 'x64')   and Asset.GetValue<string>('name').EndsWith('-x86_64.exe')) or // do not localize
-             ((_RustDeskArchitecture = 'x86')   and Asset.GetValue<string>('name').EndsWith('-x86-sciter.exe')) or // do not localize
-             ((_RustDeskArchitecture = 'arm64') and Asset.GetValue<string>('name').EndsWith('-aarch64.exe')) then // do not localize
+          if Asset.GetValue<string>('name').Equals('rustdesk-update.json') then // do not localize
           begin
             DownloadURL := Asset.GetValue<string>(
               'browser_download_url' // do not localize
@@ -173,9 +169,10 @@ function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
         end;
 
         result.Version := Version;
-        result.DownloadURL := DownloadURL;
+        result.MetadataUrl := DownloadURL;
+        result.MetadataSigUrl := DownloadURL + '.sig';
 
-        if (result.Version = '') or (result.DownloadURL = '') then
+        if (result.Version = '') or (result.MetadataUrl = '') or (result.MetadataSigUrl = '') then
           raise Exception.Create(SCannotGetVersionInfo);
       finally
         FreeAndNil(Json);
@@ -192,8 +189,9 @@ function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
     ini := TMemIniFile.Create(IniFileName);
     try
       result.Version := ini.ReadString('CachedRustDeskVersionInfo', 'Version', result.Version); // do not localize
-      result.DownloadURL := ini.ReadString('CachedRustDeskVersionInfo', 'DownloadURL', result.DownloadURL); // do not localize
-      if (result.Version = '') or (result.DownloadURL = '') then
+      result.MetadataUrl := ini.ReadString('CachedRustDeskVersionInfo', 'MetadataUrl', result.MetadataUrl); // do not localize
+      result.MetadataSigUrl := ini.ReadString('CachedRustDeskVersionInfo', 'MetadataSigUrl', result.MetadataSigUrl); // do not localize
+      if (result.Version = '') or (result.MetadataUrl = '') or (result.MetadataSigUrl = '') then
         raise Exception.Create(SCannotGetVersionInfo);
     finally
       FreeAndNil(ini);
@@ -207,7 +205,8 @@ function _GetDownloadedRustDesk(forceFreshDownload: boolean): string;
     ini := TMemIniFile.Create(IniFileName);
     try
       ini.WriteString('CachedRustDeskVersionInfo', 'Version', vi.Version); // do not localize
-      ini.WriteString('CachedRustDeskVersionInfo', 'DownloadURL', vi.DownloadURL); // do not localize
+      ini.WriteString('CachedRustDeskVersionInfo', 'MetadataUrl', vi.MetadataUrl); // do not localize
+      ini.WriteString('CachedRustDeskVersionInfo', 'MetadataSigUrl', vi.MetadataSigUrl); // do not localize
       ini.UpdateFile;
     finally
       FreeAndNil(ini);
@@ -266,7 +265,7 @@ begin
   {$ENDREGION}
 
   {$REGION 'Versionsinfo runterladen oder aus Cache holen'}
-  verCacheFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-versioninfo.ini'; // do not localize
+  verCacheFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '.ver'; // do not localize
   if not forceFreshDownload and FileExists(verCacheFile) and not _IsFileOlderThan12Hours(verCacheFile) then
   begin
     // Cache verwenden, ggf. runterladen
@@ -294,36 +293,48 @@ begin
   tempFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-download-' + GUIDToString(TGUID.NewGuid) + '.exe'; // do not localize
 
   {$REGION 'targetFile (Dateiname mit Serverinfos) bestimmen'}
-  targetFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-' + vi.Version; // do not localize
-  targetFile := targetFile + '--' +
-    StringReplace(
+
+  targetFile := '';
+
+  srv.Signal := StringReplace(srv.Signal, ':21116', '', []);
+  srv.Relay  := StringReplace(srv.Relay,  ':21117', '', []);
+  srv.Api    := StringReplace(srv.Api,    ':443',   '', []);
+
+  if (srv.Signal <> '') and (srv.Relay <> '') and (srv.Api <> '') and (srv.PublicKey <> '') then
+  begin
+    targetFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-' + vi.Version; // do not localize
+    targetFile := targetFile + '--' +
       StringReplace(
         StringReplace(
-          ReverseString(
-            TNetEncoding.Base64.Encode(
-              '{"host":"' + srv.Signal + // do not localize
-              '","relay":"' + srv.Relay + // do not localize
-              '","api":"' + srv.Api + // do not localize
-              '","key":"' + srv.PublicKey + '"}' // do not localize
-            )
+          StringReplace(
+            ReverseString(
+              TNetEncoding.Base64.Encode(
+                '{' +
+                '"host":"' + srv.Signal + '",' + // do not localize
+                '"relay":"' + srv.Relay + '",' + // do not localize
+                '"api":"' + srv.Api + '",' +// do not localize
+                '"key":"' + srv.PublicKey + '"}' // do not localize
+              )
+            ),
+            #13, '', [rfReplaceAll]
           ),
-          #13, '', [rfReplaceAll]
+          #10, '', [rfReplaceAll]
         ),
-        #10, '', [rfReplaceAll]
-      ),
-      '=', '', [rfReplaceAll]
-    ) + '--'; // do not localize
-  targetFile := targetFile + '.exe'; // do not localize
+        '=', '', [rfReplaceAll]
+      ) + '--'; // do not localize
+    targetFile := targetFile + '.exe'; // do not localize
+  end;
 
-  if Length(targetFile) > MAX_PATH then
+  if (targetFile = '') or (Length(targetFile) > MAX_PATH - 1{MAX_PATH includes NULL terminator}) then
   begin
-    // Falls nicht genügend platz da ist, andere Struktur verwenden. Die kann aber keinen HTTPS API Server (weil wir keinen Doppelpunkt kodieren können!)
+    // Falls nicht genügend platz da ist, andere Struktur verwenden.
+    // Die kann aber keinen HTTPS API Server (weil wir keinen Doppelpunkt kodieren können!)
     targetFile := IncludeTrailingPathDelimiter(dir) + 'rustdesk-' + _RustDeskArchitecture + '-' + vi.Version; // do not localize
-    if srv.Signal <> '' then
+    if (srv.Signal <> '') and not ContainsStr(srv.Signal,':') then
       targetFile := targetFile + '-host=' + srv.Signal + ','; // do not localize
-    if srv.Relay <> '' then
+    if (srv.Relay <> '') and not ContainsStr(srv.Relay,':') then
       targetFile := targetFile + '-relay=' + srv.Relay + ','; // do not localize
-    if (srv.Api <> '') and (Pos(':',srv.Api) = 0) then
+    if (srv.Api <> '') and not ContainsStr(srv.Api,':') then
       targetFile := targetFile + '-api=' + srv.Api + ','; // do not localize
     if srv.PublicKey <> '' then
       targetFile := targetFile + '-key=' + srv.PublicKey + ','; // do not localize
@@ -332,20 +343,47 @@ begin
   {$ENDREGION}
 
   {$REGION 'Ggf. runterladen'}
-  if forceFreshDownload or not FileExists(targetFile) or not VerifyAuthenticode(targetFile) then
+  if forceFreshDownload or
+     not FileExists(ChangeFileExt(targetFile,'.dat')) or // do not localize
+     not FileExists(ChangeFileExt(targetFile,'.sig')) or // do not localize
+     not FileExists(ChangeFileExt(targetFile,'.exe')) or // do not localize
+     not Verify_RustDeskDownload(
+           ChangeFileExt(targetFile,'.dat'), // do not localize
+           ChangeFileExt(targetFile,'.sig'), // do not localize
+           ChangeFileExt(targetFile,'.exe')  // do not localize
+         ) then
   begin
     pgd := TProgressDlg.Create(nil);
     try
       pgd.Text := SDownloading;
       pgd.Open;
-      DownloadFile(vi.DownloadURL, tempFile, pgd);
-      if not VerifyAuthenticode(tempFile) then
-        raise Exception.Create(SAuthenticodeFailed);
-      if not MoveFileEx(PChar(tempFile), PChar(targetFile), MOVEFILE_COPY_ALLOWED or MOVEFILE_REPLACE_EXISTING) then
+
+      DownloadFile(vi.MetadataUrl,    tempFile + '.tm1'); // do not localize
+      DownloadFile(vi.MetadataSigUrl, tempFile + '.tm2'); // do not localize
+      Safe_RustDeskDownload(
+        tempFile + '.tm1', // do not localize
+        tempFile + '.tm2', // do not localize
+        tempFile + '.tm3', // do not localize
+        pgd
+      );
+
+      if not MoveFileEx(PChar(tempFile + '.tm1'), PChar(ChangeFileExt(targetFile,'.dat')), MOVEFILE_COPY_ALLOWED or MOVEFILE_REPLACE_EXISTING) then // do not localize
         RaiseLastOSError;
+      if not MoveFileEx(PChar(tempFile + '.tm2'), PChar(ChangeFileExt(targetFile,'.sig')), MOVEFILE_COPY_ALLOWED or MOVEFILE_REPLACE_EXISTING) then // do not localize
+        RaiseLastOSError;
+      if not MoveFileEx(PChar(tempFile + '.tm3'), PChar(ChangeFileExt(targetFile,'.exe')), MOVEFILE_COPY_ALLOWED or MOVEFILE_REPLACE_EXISTING) then // do not localize
+        RaiseLastOSError;
+
+      if not Verify_RustDeskDownload(
+        ChangeFileExt(targetFile,'.dat'), // do not localize
+        ChangeFileExt(targetFile,'.sig'), // do not localize
+        ChangeFileExt(targetFile,'.exe')  // do not localize
+      ) then raise Exception.Create(SSignatureFailed); // should not happen
     finally
       FreeAndNil(pgd);
-      DeleteFile(PChar(tempFile));
+      DeleteFile(PChar(tempFile + '.tm1')); // do not localize
+      DeleteFile(PChar(tempFile + '.tm2')); // do not localize
+      DeleteFile(PChar(tempFile + '.tm3')); // do not localize
     end;
   end;
   {$ENDREGION}
@@ -383,7 +421,7 @@ begin
   end;
 end;
 
-function FileContainsAnsiString(const FileName: string; const SearchText: AnsiString): Boolean;
+function _FileContainsAnsiString(const FileName: string; const SearchText: AnsiString): Boolean;
 var
   FS: TFileStream;
   Buffer: TBytes;
@@ -421,13 +459,13 @@ begin
         Exit(True);
     end;
   finally
-    FS.Free;
+    FreeAndNil(FS);
   end;
 end;
 
 procedure HS_FernwartungStarten;
 var
-  localExe: string;
+  localExe, libRustDesk: string;
   mode: TAdminMode;
 begin
   if _ParamLegacyCoraSetup then
@@ -449,12 +487,19 @@ begin
   else
   begin
     localExe := _RustDeskInstalledExeName;
-    if localExe <> '' then
+    if (localExe <> '') and FileExists(localExe) then
     begin
-      if FileContainsAnsiString(localExe, 'HickelSOFT') and // do not localize
+      libRustDesk := IncludeTrailingPathDelimiter(ExtractFilePath(localExe)) + 'librustdesk.dll'; // do not localize
+      if (
+           // Legacy HickelSOFT Edition ersetzen ...
+           _FileContainsAnsiString(localExe, 'HickelSOFT') // do not localize
+           or
+           // ... sowie uralte RustDesk Versionen ohne Autoupdater aktualisieren
+           (FileExists(libRustDesk) and not _FileContainsAnsiString(libRustDesk, 'https://api.rustdesk.com/version/latest')) // do not localize
+         )
+         and
          (HsShowMessage(SFrageAktualisieren, SFernwartung, mbsQuestion, mbbYesNo) = mrYes) then
       begin
-        // Legacy HickelSOFT Edition ersetzen
         try
           _Aufrufen(_GetDownloadedRustDesk(true), amAdmin, '--update'); // do not localize
           Sleep(15000); // Warten, da nach "Update successful" kein Fenster aufgeht...
@@ -464,7 +509,7 @@ begin
         end;
       end;
 
-      // Dieser Schritt ist nowendig, da ab RustDesk 1.4.7 nur der IPC nur noch
+      // Dieser Schritt ist notwendig, da ab RustDesk 1.4.7 nur der IPC nur noch
       // möglich ist, wenn beide EXE Dateien der selbe Pfad sind.
       // https://github.com/rustdesk/rustdesk/issues/15398
       // Aus diesem Grund müssen wir die installierte EXE und nicht mehr die

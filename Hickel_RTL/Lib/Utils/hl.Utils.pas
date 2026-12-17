@@ -270,6 +270,7 @@ function IsDllLoadable(const FileName: string): Boolean;
 
 {$IF CompilerVersion >= 20.0} // geraten
 function HashHmacFileSHA256Hex(const FilePath, Secret: string): string;
+function GetFileSHA256(const AFileName: string): string;
 {$IFEND}
 
 function StreamsAreIdentical(const aStream1, aStream2: TStream;
@@ -3971,6 +3972,18 @@ begin
   );
   Result := LowerCase(THash.DigestAsString(HashBytes));
 end;
+
+function GetFileSHA256(const AFileName: string): string;
+var
+  Stream: TFileStream;
+begin
+  Stream := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
+  try
+    Result := THashSHA2.GetHashString(Stream, THashSHA2.TSHA2Version.SHA256).ToLower;
+  finally
+    Stream.Free;
+  end;
+end;
 {$IFEND}
 
 function StreamsAreIdentical(const aStream1, aStream2: TStream;
@@ -4292,49 +4305,50 @@ begin
   end;
 end;
 
+
 function IsValidGTIN(const EANCode: string): Boolean;
 var
-  SumOdd, SumEven, CheckSum, ProvidedCheckDigit, CalculatedCheckDigit: Integer;
+  Sum: Integer;
+  Weight: Integer;
+  CalculatedCheckDigit: Integer;
+  ProvidedCheckDigit: Integer;
   i: Integer;
 begin
   Result := False;
 
-  // Ensure the EAN code has exactly 13 digits
-  // Anmerkung: Auch möglich aber unüblich: EAN-9 und EAN-14
-  if (Length(EANCode) <> 8) and (Length(EANCode) <> 13) then
+  // Unterstützte GTIN-Längen:
+  // GTIN-8, GTIN-12, GTIN-13 und GTIN-14
+  if not (Length(EANCode) in [8, 12, 13, 14]) then
     Exit;
 
-  // Check if all characters are digits
+  // Prüfen, ob alle Zeichen Ziffern sind
   for i := 1 to Length(EANCode) do
-    {$IFDEF UNICODE}
-    if not CharInSet(EANCode[i], ['0'..'9']) then
-    {$ELSE}
-    if not (EANCode[i] in ['0'..'9']) then
-    {$ENDIF}
+    if (EANCode[i] < '0') or (EANCode[i] > '9') then
       Exit;
 
-  SumOdd := 0;
-  SumEven := 0;
+  // Prüfzifferberechnung von rechts nach links
+  Sum := 0;
+  Weight := 3;
 
-  // Calculate the sum of odd and even positioned digits
-  for i := 1 to Length(EANCode)-1 do
+  for i := Length(EANCode) - 1 downto 1 do
   begin
-    if (i mod 2) = 0 then
-      SumEven := SumEven + StrToInt(EANCode[i])
+    Sum := Sum + (Ord(EANCode[i]) - Ord('0')) * Weight;
+
+    // Gewichtung abwechselnd 3 und 1
+    if Weight = 3 then
+      Weight := 1
     else
-      SumOdd := SumOdd + StrToInt(EANCode[i]);
+      Weight := 3;
   end;
 
-  // Calculate the checksum
-  CheckSum := SumOdd + (SumEven * 3);
+  // Berechnung der Prüfziffer
+  CalculatedCheckDigit := (10 - (Sum mod 10)) mod 10;
 
-  // Calculate the check digit
-  CalculatedCheckDigit := (10 - (CheckSum mod 10)) mod 10;
+  // Vorhandene Prüfziffer auslesen
+  ProvidedCheckDigit :=
+    Ord(EANCode[Length(EANCode)]) - Ord('0');
 
-  // Get the provided check digit
-  ProvidedCheckDigit := StrToInt(EANCode[Length(EANCode)]);
-
-  // Validate the check digit
+  // Vergleich
   Result := CalculatedCheckDigit = ProvidedCheckDigit;
 end;
 
