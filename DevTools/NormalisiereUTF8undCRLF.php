@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$root = __DIR__ . '/..';
+$root = __DIR__ . '\\..';
 
 if (!is_dir($root)) {
 	fwrite(STDERR, "Verzeichnis nicht gefunden: {$root}\n");

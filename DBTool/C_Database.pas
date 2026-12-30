@@ -63,6 +63,7 @@ type
     function GetSqlFieldType(FieldType: TFieldType; Precision, FieldSize: integer): string;
     // function UmlauteRaus(Sql: String): string;
     procedure BeforeDelete(DataSet: TDataSet);
+    function IsLastStatementReturningRows(const S: string): Boolean;
   protected
     FFieldAndTableDescription_Praefix: string;
     FFieldAndTableDescription_File: string;
@@ -150,6 +151,12 @@ uses
 
 resourcestring
   SInternalError = 'Interner Fehler';
+
+const
+  SET_QUOTED_IDENTIFIER_ON = 'SET QUOTED_IDENTIFIER ON;' + #13#10;
+  SET_QUOTED_IDENTIFIER_OFF = 'SET QUOTED_IDENTIFIER OFF;' + #13#10;
+  SET_ANSI_NULLS_ON = 'SET ANSI_NULLS ON;' + #13#10;
+  SET_ANSI_NULLS_OFF = 'SET ANSI_NULLS OFF;' + #13#10;
 
 type
   TFirebirdODSVersion = record
@@ -1273,7 +1280,7 @@ begin
 
   if DatabaseType = dtSqlServer then
   begin
-    q := Query('SELECT m.definition ' + // do not localize
+    q := Query('SELECT m.definition, m.uses_ansi_nulls, m.uses_quoted_identifier ' + // do not localize
                'FROM sys.views v ' + // do not localize
                'INNER JOIN sys.sql_modules m ON m.object_id = v.object_id ' + // do not localize
                'WHERE v.name = ''' + SQL_Escape_String(viewName) + ''''); // do not localize
@@ -1302,8 +1309,17 @@ begin
       result := Trim(result);
       if result = '' then
         exit;
-      result := '-- ALTER VIEW ' + SQL_Escape_TableName(viewName) + ' AS' + #13#10
-        + result; // do not localize
+      result := '-- ALTER VIEW ' + SQL_Escape_TableName(viewName) + ' AS' + #13#10 + result; // do not localize
+
+      if q.Fields[2].AsBoolean then
+        result := SET_QUOTED_IDENTIFIER_ON + result
+      else
+        result := SET_QUOTED_IDENTIFIER_OFF + result;
+
+      if q.Fields[1].AsBoolean then
+        result := SET_ANSI_NULLS_ON + result
+      else
+        result := SET_ANSI_NULLS_OFF + result;
     finally
       FreeAndNil(q);
     end;
@@ -1337,6 +1353,684 @@ begin
   result := Query(Sql, dummy);
 end;
 
+function TDbToolDatabase.IsLastStatementReturningRows(const S: string): Boolean;
+type
+  TSQLTokenKind = (stkWord, stkQuotedIdentifier, stkSymbol);
+
+  TSQLToken = record
+    Kind: TSQLTokenKind;
+    Value: string;
+  end;
+
+  TSQLTokenArray = array of TSQLToken;
+
+var
+  Tokens: TSQLTokenArray;
+  SQL: string;
+  I, LastStart, LastEnd, NextStatement, MainIndex: Integer;
+
+
+  // ---------------------------------------------------------
+  // SET xxx ON / SET xxx OFF entfernen
+  // Andere SET-Anweisungen bleiben erhalten
+  // ---------------------------------------------------------
+  function RemoveSetCommands(const AValue: string): string;
+  begin
+    Result := TRegEx.Replace(
+      AValue,
+      '(?im)^[ \t]*SET[ \t]+[A-Z_][A-Z0-9_]*[ \t]+(?:ON|OFF)[ \t]*;?[ \t]*(?:\r?\n|$)',
+      ''
+    ).TrimLeft;
+  end;
+
+
+  // ---------------------------------------------------------
+  // SQL-Zeichen erkennen
+  // ---------------------------------------------------------
+  function IsSQLWordChar(C: Char): Boolean;
+  begin
+    Result :=
+      ((C >= 'A') and (C <= 'Z')) or
+      ((C >= 'a') and (C <= 'z')) or
+      ((C >= '0') and (C <= '9')) or
+      (C in ['_', '@', '#', '$']) or
+      (Ord(C) > 127);
+  end;
+
+
+  // ---------------------------------------------------------
+  // Token hinzufügen
+  // ---------------------------------------------------------
+  procedure AddToken(
+    const Value: string;
+    Kind: TSQLTokenKind);
+  var
+    N: Integer;
+  begin
+    N := Length(Tokens);
+    SetLength(Tokens, N + 1);
+
+    Tokens[N].Value := Value;
+    Tokens[N].Kind := Kind;
+  end;
+
+
+  // ---------------------------------------------------------
+  // Prüfen, ob ein Token ein bestimmtes Keyword ist
+  // ---------------------------------------------------------
+  function TokenIs(
+    Index: Integer;
+    const Value: string): Boolean;
+  begin
+    Result :=
+      (Index >= 0) and
+      (Index <= High(Tokens)) and
+      (Tokens[Index].Kind = stkWord) and
+      SameText(Tokens[Index].Value, Value);
+  end;
+
+
+  // ---------------------------------------------------------
+  // Zeilenumbruch erkennen
+  // ---------------------------------------------------------
+  function IsLineBreak(Index: Integer): Boolean;
+  begin
+    Result :=
+      (Index >= 0) and
+      (Index <= High(Tokens)) and
+      (Tokens[Index].Kind = stkSymbol) and
+      (Tokens[Index].Value = #10);
+  end;
+
+
+  // ---------------------------------------------------------
+  // Nächstes Token ohne Zeilenumbrüche
+  // ---------------------------------------------------------
+  function NextCodeToken(Index: Integer): Integer;
+  begin
+    Result := Index;
+
+    while (Result <= High(Tokens)) and
+          IsLineBreak(Result) do
+      Inc(Result);
+  end;
+
+
+  // ---------------------------------------------------------
+  // Prüfen, ob WITH tatsächlich eine CTE einleitet
+  // ---------------------------------------------------------
+  function LooksLikeCTEStart(Index: Integer): Boolean;
+  var
+    P, Depth: Integer;
+  begin
+    Result := False;
+
+    P := NextCodeToken(Index + 1);
+
+    // CTE-Name
+    if P > High(Tokens) then
+      Exit;
+
+    if not (Tokens[P].Kind in [stkWord, stkQuotedIdentifier]) then
+      Exit;
+
+    P := NextCodeToken(P + 1);
+
+    // Optionale Spaltenliste: WITH CTE (ID, NAME) AS ...
+    if (P <= High(Tokens)) and
+       (Tokens[P].Kind = stkSymbol) and
+       (Tokens[P].Value = '(') then
+    begin
+      Depth := 1;
+      Inc(P);
+
+      while (P <= High(Tokens)) and (Depth > 0) do
+      begin
+        if Tokens[P].Kind = stkSymbol then
+        begin
+          if Tokens[P].Value = '(' then
+            Inc(Depth)
+          else
+          if Tokens[P].Value = ')' then
+            Dec(Depth);
+        end;
+
+        Inc(P);
+      end;
+
+      P := NextCodeToken(P);
+    end;
+
+    // AS
+    if not TokenIs(P, 'AS') then
+      Exit;
+
+    P := NextCodeToken(P + 1);
+
+    // Danach muss die CTE-Definition beginnen
+    Result :=
+      (P <= High(Tokens)) and
+      (Tokens[P].Kind = stkSymbol) and
+      (Tokens[P].Value = '(');
+  end;
+
+
+  // ---------------------------------------------------------
+  // Möglichen Beginn einer neuen SQL-Anweisung erkennen
+  // ---------------------------------------------------------
+  function IsStatementStart(Index: Integer): Boolean;
+  begin
+    Result :=
+      TokenIs(Index, 'SELECT') or
+      TokenIs(Index, 'INSERT') or
+      TokenIs(Index, 'UPDATE') or
+      TokenIs(Index, 'DELETE') or
+      TokenIs(Index, 'MERGE') or
+      TokenIs(Index, 'EXEC') or
+      TokenIs(Index, 'EXECUTE') or
+      TokenIs(Index, 'DECLARE') or
+      TokenIs(Index, 'SHOW') or
+      TokenIs(Index, 'EXPLAIN') or
+      TokenIs(Index, 'DESCRIBE') or
+      TokenIs(Index, 'DESC') or
+      TokenIs(Index, 'CALL') or
+      TokenIs(Index, 'PRAGMA');
+
+    if not Result and TokenIs(Index, 'WITH') then
+      Result := LooksLikeCTEStart(Index);
+  end;
+
+
+  // ---------------------------------------------------------
+  // SELECT nach UNION / EXCEPT / INTERSECT gehört zur Abfrage
+  // und ist kein neuer Befehl
+  // ---------------------------------------------------------
+  function IsAfterSetOperator(Index: Integer): Boolean;
+  var
+    P: Integer;
+  begin
+    Result := False;
+
+    P := Index - 1;
+
+    while (P >= 0) and IsLineBreak(P) do
+      Dec(P);
+
+    if TokenIs(P, 'ALL') then
+    begin
+      Dec(P);
+
+      while (P >= 0) and IsLineBreak(P) do
+        Dec(P);
+    end;
+
+    Result :=
+      TokenIs(P, 'UNION') or
+      TokenIs(P, 'EXCEPT') or
+      TokenIs(P, 'INTERSECT');
+  end;
+
+
+  // ---------------------------------------------------------
+  // SQL-String tokenisieren
+  // Zeilenumbrüche bleiben ausdrücklich erhalten!
+  // ---------------------------------------------------------
+  procedure TokenizeSQL(const AValue: string);
+  var
+    P, Len, StartPos: Integer;
+    CommentDepth: Integer;
+  begin
+    Tokens := nil;
+
+    P := 1;
+    Len := Length(AValue);
+
+    while P <= Len do
+    begin
+
+      // Zeilenumbrüche erhalten
+      if AValue[P] in [#10, #13] then
+      begin
+        if (AValue[P] = #13) and
+           (P < Len) and
+           (AValue[P + 1] = #10) then
+          Inc(P);
+
+        AddToken(#10, stkSymbol);
+        Inc(P);
+        Continue;
+      end;
+
+
+      // Leerzeichen und Tabs
+      if AValue[P] <= ' ' then
+      begin
+        Inc(P);
+        Continue;
+      end;
+
+
+      // Einzeiliger Kommentar
+      if (AValue[P] = '-') and
+         (P < Len) and
+         (AValue[P + 1] = '-') then
+      begin
+        while (P <= Len) and
+              not (AValue[P] in [#10, #13]) do
+          Inc(P);
+
+        Continue;
+      end;
+
+
+      // Mehrzeiliger Kommentar
+      if (AValue[P] = '/') and
+         (P < Len) and
+         (AValue[P + 1] = '*') then
+      begin
+        Inc(P, 2);
+        CommentDepth := 1;
+
+        while (P <= Len) and (CommentDepth > 0) do
+        begin
+          if (P < Len) and
+             (AValue[P] = '/') and
+             (AValue[P + 1] = '*') then
+          begin
+            Inc(CommentDepth);
+            Inc(P, 2);
+          end
+          else
+          if (P < Len) and
+             (AValue[P] = '*') and
+             (AValue[P + 1] = '/') then
+          begin
+            Dec(CommentDepth);
+            Inc(P, 2);
+          end
+          else
+          begin
+            // Zeilenumbrüche innerhalb von Kommentaren erhalten
+            if AValue[P] in [#10, #13] then
+            begin
+              if (AValue[P] = #13) and
+                 (P < Len) and
+                 (AValue[P + 1] = #10) then
+                Inc(P);
+
+              AddToken(#10, stkSymbol);
+            end;
+
+            Inc(P);
+          end;
+        end;
+
+        Continue;
+      end;
+
+
+      // String-Literale ignorieren
+      if AValue[P] = '''' then
+      begin
+        Inc(P);
+
+        while P <= Len do
+        begin
+          if AValue[P] = '''' then
+          begin
+            if (P < Len) and (AValue[P + 1] = '''') then
+              Inc(P, 2)
+            else
+            begin
+              Inc(P);
+              Break;
+            end;
+          end
+          else
+            Inc(P);
+        end;
+
+        Continue;
+      end;
+
+
+      // Geklammerte Bezeichner
+      if AValue[P] = '[' then
+      begin
+        Inc(P);
+
+        while P <= Len do
+        begin
+          if AValue[P] = ']' then
+          begin
+            if (P < Len) and (AValue[P + 1] = ']') then
+              Inc(P, 2)
+            else
+            begin
+              Inc(P);
+              Break;
+            end;
+          end
+          else
+            Inc(P);
+        end;
+
+        AddToken('', stkQuotedIdentifier);
+        Continue;
+      end;
+
+
+      // Doppelt quotierte Bezeichner
+      if AValue[P] = '"' then
+      begin
+        Inc(P);
+
+        while P <= Len do
+        begin
+          if AValue[P] = '"' then
+          begin
+            if (P < Len) and (AValue[P + 1] = '"') then
+              Inc(P, 2)
+            else
+            begin
+              Inc(P);
+              Break;
+            end;
+          end
+          else
+            Inc(P);
+        end;
+
+        AddToken('', stkQuotedIdentifier);
+        Continue;
+      end;
+
+
+      // SQL-Wörter und Bezeichner
+      if IsSQLWordChar(AValue[P]) then
+      begin
+        StartPos := P;
+
+        while (P <= Len) and IsSQLWordChar(AValue[P]) do
+          Inc(P);
+
+        AddToken(
+          Copy(AValue, StartPos, P - StartPos),
+          stkWord
+        );
+
+        Continue;
+      end;
+
+
+      // Relevante SQL-Symbole
+      if AValue[P] in ['(', ')', ',', ';'] then
+      begin
+        AddToken(AValue[P], stkSymbol);
+        Inc(P);
+        Continue;
+      end;
+
+
+      Inc(P);
+    end;
+  end;
+
+
+  // ---------------------------------------------------------
+  // Hauptanweisung einer CTE finden
+  // ---------------------------------------------------------
+  function FindMainStatementIndex(
+    StartIndex, EndIndex: Integer): Integer;
+  var
+    P, Depth: Integer;
+  begin
+    Result := -1;
+    Depth := 0;
+
+    for P := StartIndex + 1 to EndIndex do
+    begin
+      if Tokens[P].Kind = stkSymbol then
+      begin
+        if Tokens[P].Value = '(' then
+          Inc(Depth)
+        else
+        if Tokens[P].Value = ')' then
+        begin
+          if Depth > 0 then
+            Dec(Depth);
+        end
+        else
+        if (Tokens[P].Value = ';') and (Depth = 0) then
+          Exit;
+      end;
+
+      if (Depth = 0) and (Tokens[P].Kind = stkWord) then
+      begin
+        if TokenIs(P, 'SELECT') or
+           TokenIs(P, 'INSERT') or
+           TokenIs(P, 'UPDATE') or
+           TokenIs(P, 'DELETE') or
+           TokenIs(P, 'MERGE') then
+        begin
+          Result := P;
+          Exit;
+        end;
+      end;
+    end;
+  end;
+
+
+  // ---------------------------------------------------------
+  // Ende einer SQL-Anweisung finden
+  // Semikolon ODER neuer Befehl in neuer Zeile
+  // ---------------------------------------------------------
+  function FindStatementEnd(StartIndex: Integer): Integer;
+  var
+    P, Depth, Main: Integer;
+    NextToken: Integer;
+  begin
+    Result := High(Tokens) + 1;
+    Depth := 0;
+
+    Main := StartIndex;
+
+    if TokenIs(StartIndex, 'WITH') then
+      Main := FindMainStatementIndex(
+        StartIndex,
+        High(Tokens)
+      );
+
+    for P := StartIndex to High(Tokens) do
+    begin
+      if Tokens[P].Kind = stkSymbol then
+      begin
+        if Tokens[P].Value = '(' then
+          Inc(Depth)
+        else
+        if Tokens[P].Value = ')' then
+        begin
+          if Depth > 0 then
+            Dec(Depth);
+        end
+        else
+        if (Tokens[P].Value = ';') and (Depth = 0) then
+        begin
+          Result := P;
+          Exit;
+        end
+        else
+        if (Tokens[P].Value = #10) and (Depth = 0) then
+        begin
+          // Vor der eigentlichen CTE-Hauptanweisung
+          // darf nicht getrennt werden.
+          if P <= Main then
+            Continue;
+
+          NextToken := NextCodeToken(P + 1);
+
+          if (NextToken <= High(Tokens)) and
+             IsStatementStart(NextToken) then
+          begin
+            // SELECT nach UNION etc. gehört weiterhin zur Abfrage
+            if TokenIs(NextToken, 'SELECT') and
+               IsAfterSetOperator(NextToken) then
+              Continue;
+
+            // SELECT als Datenquelle eines INSERT
+            if TokenIs(Main, 'INSERT') and
+               TokenIs(NextToken, 'SELECT') then
+              Continue;
+
+            // MERGE enthält UPDATE / INSERT als Bestandteile
+            // seiner eigenen Syntax. MERGE wird durch Semikolon
+            // abgegrenzt.
+            if TokenIs(Main, 'MERGE') then
+              Continue;
+
+            Result := P;
+            Exit;
+          end;
+        end;
+      end;
+    end;
+  end;
+
+
+  // ---------------------------------------------------------
+  // SQL-Keyword auf oberster Klammer-Ebene suchen
+  // ---------------------------------------------------------
+  function FindTopLevelWord(
+    StartIndex, EndIndex: Integer;
+    const SearchWord: string): Integer;
+  var
+    P, Depth: Integer;
+  begin
+    Result := -1;
+    Depth := 0;
+
+    for P := StartIndex to EndIndex do
+    begin
+      if Tokens[P].Kind = stkSymbol then
+      begin
+        if Tokens[P].Value = '(' then
+          Inc(Depth)
+        else
+        if Tokens[P].Value = ')' then
+        begin
+          if Depth > 0 then
+            Dec(Depth);
+        end;
+      end;
+
+      if (Depth = 0) and TokenIs(P, SearchWord) then
+      begin
+        Result := P;
+        Exit;
+      end;
+    end;
+  end;
+
+
+begin
+  Result := False;
+
+  // SET xxx ON / OFF entfernen
+  SQL := RemoveSetCommands(S);
+
+  // SQL tokenisieren
+  TokenizeSQL(SQL);
+
+  if Length(Tokens) = 0 then
+    Exit;
+
+
+  // ---------------------------------------------------------
+  // Alle Anweisungen durchlaufen
+  // Start und Ende der letzten Anweisung merken
+  // ---------------------------------------------------------
+  LastStart := -1;
+  LastEnd := -1;
+
+  I := 0;
+
+  while I <= High(Tokens) do
+  begin
+    // Semikolons und Zeilenumbrüche überspringen
+    while (I <= High(Tokens)) and
+          (
+            IsLineBreak(I) or
+            ((Tokens[I].Kind = stkSymbol) and
+             (Tokens[I].Value = ';'))
+          ) do
+      Inc(I);
+
+    if I > High(Tokens) then
+      Break;
+
+    LastStart := I;
+
+    NextStatement := FindStatementEnd(I);
+
+    LastEnd := NextStatement - 1;
+
+    I := NextStatement + 1;
+  end;
+
+
+  if LastStart < 0 then
+    Exit;
+
+
+  // ---------------------------------------------------------
+  // Letzte Anweisung bestimmen
+  // ---------------------------------------------------------
+  MainIndex := LastStart;
+
+  if TokenIs(LastStart, 'WITH') then
+    MainIndex := FindMainStatementIndex(
+      LastStart,
+      LastEnd
+    );
+
+  if (MainIndex < 0) or (MainIndex > LastEnd) then
+    Exit;
+
+
+  // ---------------------------------------------------------
+  // Ist die letzte Anweisung ein SELECT?
+  // ---------------------------------------------------------
+  if TokenIs(MainIndex, 'SELECT') then
+  begin
+    // SELECT INTO erzeugt eine Tabelle
+    Result :=
+      FindTopLevelWord(
+        MainIndex + 1,
+        LastEnd,
+        'INTO'
+      ) < 0;
+
+    Exit;
+  end;
+
+  // Befehle, die Ergebnismengen zurückgeben können
+  if TokenIs(MainIndex, 'SHOW') or
+     TokenIs(MainIndex, 'EXPLAIN') or
+     TokenIs(MainIndex, 'DESCRIBE') or
+     TokenIs(MainIndex, 'DESC') then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  // Stored Procedures können Resultsets liefern
+  if TokenIs(MainIndex, 'CALL') then
+  begin
+    Result := True;
+    Exit;
+  end;
+end;
+
 function TDbToolDatabase.Query(
   Sql: String;
   out RowsAffected: Integer
@@ -1356,23 +2050,6 @@ var
       Result := -1
     else
       Result := Value;
-  end;
-
-  function IsSelectStatement(const S: string): Boolean;
-  var
-    T: string;
-  begin
-    T := Trim(UpperCase(S));
-
-    // primitive aber robuste Lösung
-    Result :=
-      StartsText('SELECT', T) or
-      StartsText('WITH', T) or
-      //StartsText('EXEC', T) or
-      //StartsText('EXECUTE', T) or
-      StartsText('SHOW', T) or
-      StartsText('EXPLAIN', T) or
-      StartsText('PRAGMA', T);
   end;
 
 begin
@@ -1402,7 +2079,7 @@ begin
           BDEQuery.BeforeDelete := BeforeDelete;
           BDEQuery.SQL.Text := Sql;
 
-          if IsSelectStatement(Sql) then
+          if IsLastStatementReturningRows(Sql) then
           begin
             BDEQuery.Open;
 
@@ -1438,7 +2115,7 @@ begin
 
       dtInterbase:
       begin
-        if IsSelectStatement(Sql) then
+        if IsLastStatementReturningRows(Sql) then
         begin
           IBQuery := TIBQuery.Create(nil);
 
@@ -1475,7 +2152,7 @@ begin
 
       dtFirebird:
       begin
-        if IsSelectStatement(Sql) then
+        if IsLastStatementReturningRows(Sql) then
         begin
           FBQuery := TFDQuery.Create(nil);
 
@@ -1529,7 +2206,7 @@ begin
           ADOQuery.BeforeDelete := BeforeDelete;
           ADOQuery.SQL.Text := Sql;
 
-          if IsSelectStatement(Sql) then
+          if IsLastStatementReturningRows(Sql) then
           begin
             ADOQuery.Open;
 
@@ -2535,6 +3212,8 @@ end;
 *)
 
 procedure TDbToolDatabase.RenameTable(oldName, newName: string);
+var
+  sqlViewDef: string;
 resourcestring
   SNoRenamingInDbMs =
     'Tabellen können mit diesem Datenbanksystem per SQL-Befehl nicht umbenannt werden.';
@@ -2549,6 +3228,35 @@ begin
       begin
         ExecSql('sp_rename ' + SQL_Escape_TableName(oldName) + ', ' +
           SQL_Escape_TableName(newName) + ';'); // do not localize
+
+        // If the object is renamed, the view definition still contains the old name in their definition
+        if IsView(newName) then
+        begin
+          sqlViewDef := GetViewDefinition(newName);
+          if Pos(SET_QUOTED_IDENTIFIER_ON, sqlViewDef) > 0 then
+          begin
+            sqlViewDef := StringReplace(sqlViewDef, SET_QUOTED_IDENTIFIER_ON, '', []);
+            ExecSql(SET_QUOTED_IDENTIFIER_ON);
+          end;
+          if Pos(SET_QUOTED_IDENTIFIER_OFF, sqlViewDef) > 0 then
+          begin
+            sqlViewDef := StringReplace(sqlViewDef, SET_QUOTED_IDENTIFIER_OFF, '', []);
+            ExecSql(SET_QUOTED_IDENTIFIER_OFF);
+          end;
+          if Pos(SET_ANSI_NULLS_ON, sqlViewDef) > 0 then
+          begin
+            sqlViewDef := StringReplace(sqlViewDef, SET_ANSI_NULLS_ON, '', []);
+            ExecSql(SET_ANSI_NULLS_ON);
+          end;
+          if Pos(SET_ANSI_NULLS_OFF, sqlViewDef) > 0 then
+          begin
+            sqlViewDef := StringReplace(sqlViewDef, SET_ANSI_NULLS_OFF, '', []);
+            ExecSql(SET_ANSI_NULLS_OFF);
+          end;
+          sqlViewDef := StringReplace(sqlViewDef, '-- ALTER VIEW', 'ALTER VIEW', []);
+          ExecSql(sqlViewDef);
+        end;
+
       end;
 
     dtInterbase,

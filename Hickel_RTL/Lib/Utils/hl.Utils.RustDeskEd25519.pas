@@ -7,7 +7,7 @@ unit hl.Utils.RustDeskEd25519;
 interface
 
 uses
-  System.SysUtils;
+  Winapi.Windows, System.SysUtils;
 
 type
   TEd25519Bytes32 = array[0..31] of Byte;
@@ -17,9 +17,6 @@ function Ed25519Verify(const PublicKey: TEd25519Bytes32;
   const Signature: TEd25519Bytes64; const Message: TBytes): Boolean;
 
 implementation
-
-uses
-  Winapi.Windows;
 
 type
   TGF = array[0..15] of Int64;
@@ -423,20 +420,19 @@ end;
 
 procedure ModL(out R: TScalar32; var XValue: TScalar64);
 var
-  Carry, I, J: Int64;
+  I, J: Integer;
+  Carry: Int64;
 begin
   for I := 63 downto 32 do
   begin
     Carry := 0;
-    J := I - 32;
-    while J < I - 12 do
+    for J := I - 32 to I - 13 do
     begin
       XValue[J] := XValue[J] + Carry - 16 * XValue[I] * L[J - (I - 32)];
       Carry := ASR64(XValue[J] + 128, 8);
       XValue[J] := XValue[J] - (Carry shl 8);
-      Inc(J);
     end;
-    XValue[J] := XValue[J] + Carry;
+    XValue[I - 12] := XValue[I - 12] + Carry;
     XValue[I] := 0;
   end;
   Carry := 0;

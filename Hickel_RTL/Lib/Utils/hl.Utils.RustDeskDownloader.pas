@@ -16,6 +16,12 @@ procedure Safe_RustDeskDownload(const MetadataFile, SignatureFile, TargetFile: s
 
 implementation
 
+resourcestring
+  SNoFittingPlatformFormatForWinFou = 'Kein passendes RustDesk Artefakt für %d-Bit Windows in Metadaten-Datei gefunden';
+  SSHA256Mismatch = 'Heruntergeladene SHA256-Prüfsumme passt nicht zu Metadaten Datei';
+  SFilesizeMismatch = 'Heruntergeladene RustDesk-Dateigröße passt nicht zu Metadaten Datei';
+  SSignatureMetadataError = 'RustDesk Signatur/Metadaten Fehler: %s';
+
 function Verify_RustDeskDownload(const MetadataFile, SignatureFile, TargetFile: string): boolean;
 var
   Manifest: TRustDeskMetadata;
@@ -49,32 +55,45 @@ var
   ErrorText: string;
   Manifest: TRustDeskMetadata;
   i: integer;
+  wantBits: integer;
 begin
   if not VerifyRustDeskMetadataFiles(MetadataFile, SignatureFile, Manifest, ErrorText) then
-    raise Exception.CreateFmt('Signature/Metadata Error: %s', [ErrorText]);
+    raise Exception.CreateFmt(SSignatureMetadataError, [ErrorText]);
+
+  wantBits := WindowsBits;
 
   for i := 0 to Length(Manifest.Artifacts)-1 do
   begin
     if (
-         (WindowsBits = 32) and
-         (Manifest.Artifacts[i].PlatformName = 'windows') and
-         (Manifest.Artifacts[i].FormatName = 'exe') and
-         (Manifest.Artifacts[i].Arch = 'x86')
+         (wantBits = 32) and
+         (Manifest.Artifacts[i].PlatformName = 'windows') and // do not localize
+         (Manifest.Artifacts[i].FormatName = 'exe') and // do not localize
+         (Manifest.Artifacts[i].Arch = 'x86') // do not localize
        ) or (
-         (WindowsBits = 64) and
-         (Manifest.Artifacts[i].PlatformName = 'windows') and
-         (Manifest.Artifacts[i].FormatName = 'exe') and
-         (Manifest.Artifacts[i].Arch = 'x86_64')
+         (wantBits = 64) and
+         (Manifest.Artifacts[i].PlatformName = 'windows') and // do not localize
+         (Manifest.Artifacts[i].FormatName = 'exe') and // do not localize
+         (Manifest.Artifacts[i].Arch = 'x86_64') // do not localize
        ) then
     begin
       DownloadFile(Manifest.Artifacts[i].URL, TargetFile, pgd);
 
       if TFile.GetSize(TargetFile) <> Manifest.Artifacts[i].Size then
-        raise Exception.Create('Filesize mismatch');
+      begin
+        DeleteFile(PChar(TargetFile));
+        raise Exception.Create(SFilesizeMismatch);
+      end;
       if GetFileSHA256(TargetFile) <> Manifest.Artifacts[i].SHA256 then
-        raise Exception.Create('SHA256 mismatch');
+      begin
+        DeleteFile(PChar(TargetFile));
+        raise Exception.Create(SSHA256Mismatch);
+      end;
+
+      Exit;
     end;
   end;
+
+  raise Exception.CreateFmt(SNoFittingPlatformFormatForWinFou, [wantBits]);
 end;
 
 end.

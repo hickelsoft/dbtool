@@ -43,7 +43,7 @@ begin
   if Sender is TEdit then
   begin
     TEdit(Sender).Color := clWindow;
-    TEdit(Sender).Font.Color := clBlack;
+    TEdit(Sender).Font.Color := clWindowText;
   end;
 end;
 

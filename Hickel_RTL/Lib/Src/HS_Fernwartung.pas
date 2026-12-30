@@ -468,6 +468,14 @@ var
   localExe, libRustDesk: string;
   mode: TAdminMode;
 begin
+
+  // Dieser Code ist zum Testen da, wenn man trotz installiertem Rustdesk wissen möchte,
+  // ob GitHub Download / Ed25519 Verifikation funktioniert.
+  (*
+  _Aufrufen(_GetDownloadedRustDesk(false), amNormal, '');
+  exit;
+  *)
+
   if _ParamLegacyCoraSetup then
   begin
     // Abwärtskompatibilität für sehr alte CORA-Versionen.

@@ -1725,7 +1725,7 @@ function sbom_generate(): void {
 	file_put_contents($output_file_json, $sbom_cont);
 
 	// --- Als XML abspeichern und signieren ---
-
+	chdir(__DIR__);
 	if (!file_exists(__DIR__.'\\private.key')) {
 		system(escapeshellcmd(__DIR__."\\utils\\cyclonedx-win-x64.exe")." keygen");
 		// cyclonedx-win-x64.exe erzeugt leider nur RSA-2048.

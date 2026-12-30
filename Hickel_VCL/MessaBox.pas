@@ -74,7 +74,7 @@ implementation
 // Delphi 2007:
 // Für die Unit JclDebug muss JEDI Installiert sein (VCL_JEDI\Install.bat ausführen und Anweisungen folgen).
 // Manchmal, wenn er hier hängt, muss auch einfach nur Delphi neu gestartet werden.
-// dann im Projekt-Suchpfad einfügen: ..\VCL_JEDI\source\common und ..\VCL_JEDI\source\windows
+// dann im Projekt-Suchpfad einfügen: ..\VCL_JCL\source\common, ..\VCL_JCL\source\include, ..\VCL_JCL\source\windows
 // Delphi 12:
 // JEDI über GetIt PackageManager installieren. Im nachfolgenden Installer nicht vergessen "Only install selected" zu klicken, damit nur Delphi 12 bearbeitet wird.
 uses
@@ -287,8 +287,8 @@ begin
     begin
       ForceForegroundWindow(Handle);
       BorderStyle := bsNone;
-      ClientHeight := 163;
-      ClientWidth := 492; // Ursprünglich 392
+      ClientHeight := DLG_MessageBox.ScaleValue(163);
+      ClientWidth := DLG_MessageBox.ScaleValue(492); // Ursprünglich 392
       OnKeyDown := MessageBoxKeyDown;
       KeyPreview := True;
       if Assigned(Application.MainForm) then
@@ -314,7 +314,7 @@ begin
     begin
       Parent := DLG_MessageBox;
       Align := alTop;
-      Height := 20;
+      Height := DLG_MessageBox.ScaleValue(20);
       Alignment := taLeftJustify;
       if FCaption = '' then
       begin
@@ -383,10 +383,10 @@ begin
       AutoSize := False;
       WordWrap := True;
       Transparent := True;
-      Left := 68;
-      Top := 8;
-      Width := 400; // Ursprünglich 300
-      Height := 92;
+      Left := DLG_MessageBox.ScaleValue(68);
+      Top := DLG_MessageBox.ScaleValue(8);
+      Width := DLG_MessageBox.ScaleValue(400); // Ursprünglich 300
+      Height := DLG_MessageBox.ScaleValue(92);
       Caption := StringReplace(FText, '&', '&&', [rfReplaceAll]);
       PopupMenu := pmPopupMenu;
       Font.Color := clBlack;
@@ -399,10 +399,10 @@ begin
       Parent := aPanel;
       AutoSize := False;
       Stretch := True;
-      Left := 8;
-      Top := 8;
-      Width := 48;
-      Height := 48;
+      Left := DLG_MessageBox.ScaleValue(8);
+      Top := DLG_MessageBox.ScaleValue(8);
+      Width := DLG_MessageBox.ScaleValue(48);
+      Height := DLG_MessageBox.ScaleValue(48);
       Transparent := True;
 
       case FStyle of
@@ -431,10 +431,10 @@ begin
     with TBitBtn.Create(aPanel) do
     begin
       Parent := aPanel;
-      Left := 96;
-      Top := 109 + TopAdd;
-      Width := 90;
-      Height := 24;
+      Left := DLG_MessageBox.ScaleValue(96);
+      Top := DLG_MessageBox.ScaleValue(109) + TopAdd;
+      Width := DLG_MessageBox.ScaleValue(90);
+      Height := DLG_MessageBox.ScaleValue(24);
       case FButtons of
         mbbOk:
           Visible := False;
@@ -454,10 +454,10 @@ begin
     with TBitBtn.Create(aPanel) do
     begin
       Parent := aPanel;
-      Left := 194;
-      Top := 109 + TopAdd;
-      Width := 90;
-      Height := 24;
+      Left := DLG_MessageBox.ScaleValue(194);
+      Top := DLG_MessageBox.ScaleValue(109) + TopAdd;
+      Width := DLG_MessageBox.ScaleValue(90);
+      Height := DLG_MessageBox.ScaleValue(24);
       case FButtons of
         mbbOk:
           Visible := False;
@@ -481,10 +481,10 @@ begin
     with TBitBtn.Create(aPanel) do
     begin
       Parent := aPanel;
-      Left := 292;
-      Top := 109 + TopAdd;
-      Width := 90;
-      Height := 24;
+      Left := DLG_MessageBox.ScaleValue(292);
+      Top := DLG_MessageBox.ScaleValue(109) + TopAdd;
+      Width := DLG_MessageBox.ScaleValue(90);
+      Height := DLG_MessageBox.ScaleValue(24);
       case FButtons of
         mbbOk:
           Kind := bkOK;
@@ -513,8 +513,8 @@ begin
         Parent := aPanel;
         AutoSize := True;
         Caption := StrMehrInformationenA;
-        Top := aPanel.ClientHeight - Height - 8;
-        Left := 8;
+        Top := aPanel.ClientHeight - Height - DLG_MessageBox.ScaleValue(8);
+        Left := DLG_MessageBox.ScaleValue(8);
         Transparent := True;
         if Style = mbsStop then
           Font.Color := clWhite
@@ -524,8 +524,8 @@ begin
         Cursor := crHandPoint;
         OnClick := MoreInfoClick;
         // Damit die Buttons nicht das Label verdecken
-        Parent.Parent.ClientHeight := Parent.Parent.ClientHeight + 16;
-        Top := Top + 16;
+        Parent.Parent.ClientHeight := Parent.Parent.ClientHeight + DLG_MessageBox.ScaleValue(16);
+        Top := Top + ScaleValue(16);
       end;
     end;
     DLG_MessageBox.ActiveControl := aPanel;
@@ -546,8 +546,8 @@ begin
     // TODO: Form vergrößerbar machen?
     DLG_MoreInfoForm.BorderStyle := bsSizeable;
     DLG_MoreInfoForm.BorderIcons := [biSystemMenu, biMaximize];
-    DLG_MoreInfoForm.ClientHeight := 450;
-    DLG_MoreInfoForm.ClientWidth := 725;
+    DLG_MoreInfoForm.ClientHeight := DLG_MoreInfoForm.ScaleValue(450);
+    DLG_MoreInfoForm.ClientWidth := DLG_MoreInfoForm.ScaleValue(725);
     DLG_MoreInfoForm.Position := poMainFormCenter;
     DLG_MoreInfoForm.Caption := StrWeitereInformatione;
 
@@ -564,13 +564,13 @@ begin
     DLG_MoreInfoForm.Panel1 := TPanel.Create(DLG_MoreInfoForm);
     DLG_MoreInfoForm.Panel1.Parent := DLG_MoreInfoForm;
     DLG_MoreInfoForm.Panel1.Align := alBottom;
-    DLG_MoreInfoForm.Panel1.Height := 30;
+    DLG_MoreInfoForm.Panel1.Height := DLG_MoreInfoForm.ScaleValue(30);
     DLG_MoreInfoForm.Panel1.BorderStyle := bsNone;
 
     DLG_MoreInfoForm.DruckenSpeichern := TButton.Create(DLG_MoreInfoForm);
     DLG_MoreInfoForm.DruckenSpeichern.Parent := DLG_MoreInfoForm.Panel1;
     DLG_MoreInfoForm.DruckenSpeichern.Align := alRight;
-    DLG_MoreInfoForm.DruckenSpeichern.Width := 160;
+    DLG_MoreInfoForm.DruckenSpeichern.Width := DLG_MoreInfoForm.ScaleValue(160);
     DLG_MoreInfoForm.DruckenSpeichern.Caption := StrKopierenInZwischen;
     DLG_MoreInfoForm.DruckenSpeichern.OnClick :=
       DLG_MoreInfoForm.ZwischenablageKopieKlick;
@@ -578,7 +578,7 @@ begin
     DLG_MoreInfoForm.DruckenSpeichern := TButton.Create(DLG_MoreInfoForm);
     DLG_MoreInfoForm.DruckenSpeichern.Parent := DLG_MoreInfoForm.Panel1;
     DLG_MoreInfoForm.DruckenSpeichern.Align := alRight;
-    DLG_MoreInfoForm.DruckenSpeichern.Width := 130;
+    DLG_MoreInfoForm.DruckenSpeichern.Width := DLG_MoreInfoForm.ScaleValue(130);
     DLG_MoreInfoForm.DruckenSpeichern.Caption := StrDruckenSpeichern;
     DLG_MoreInfoForm.DruckenSpeichern.OnClick :=
       DLG_MoreInfoForm.DruckenSpeichernKlick;
@@ -586,7 +586,7 @@ begin
     DLG_MoreInfoForm.DruckenSpeichern := TButton.Create(DLG_MoreInfoForm);
     DLG_MoreInfoForm.DruckenSpeichern.Parent := DLG_MoreInfoForm.Panel1;
     DLG_MoreInfoForm.DruckenSpeichern.Align := alLeft;
-    DLG_MoreInfoForm.DruckenSpeichern.Width := 130;
+    DLG_MoreInfoForm.DruckenSpeichern.Width := DLG_MoreInfoForm.ScaleValue(130);
     DLG_MoreInfoForm.DruckenSpeichern.Caption := StrSchließen;
     DLG_MoreInfoForm.DruckenSpeichern.OnClick :=
       DLG_MoreInfoForm.SchliessenKlick;

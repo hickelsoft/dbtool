@@ -1131,14 +1131,6 @@ procedure ThlDatenbank.ExecSql(sql: string = '');
 begin
   // Connection.Execute(sql);
   ExecSql(DefaultCommandTimeout, sql);
-
-  if Assigned(Application) and
-    ((UpperCase(ExtractFileName(ParamStr(0))) = 'CORA_AUTOARCHIVIERUNG.EXE') or
-    (UpperCase(ExtractFileName(ParamStr(0))) = 'CORA_AUTOARCHIVIERUNG64.EXE'))
-  then
-  begin
-    Application.ProcessMessages;
-  end;
 end;
 
 procedure ThlDatenbank.ExecSql(timeout: integer; sql: string = '');
@@ -1252,8 +1244,9 @@ begin
   Result := GetTable(DefaultCommandTimeout, sql, controlsEnabled);
 end;
 
-class procedure ThlDatenbank.MakeActiveTryReconnect(q: TCustomADODataSet;
-  active: boolean = true);
+class procedure ThlDatenbank.MakeActiveTryReconnect(q: TCustomADODataSet; active: boolean = true);
+var
+  q2: ThlDataSet;
 begin
   try
     q.active := active;
@@ -1264,16 +1257,40 @@ begin
     end;
     on E: Exception do
     begin
-      if Pos('[DBNETLIB][Connection', E.Message) > 0 then
-      begin
-        q.Connection.Connected := false;
-        q.Connection.Connected := true;
-        q.active := active;
-      end
-      else
-      begin
-        raise Exception.CreateFmt(StrFehlerSBeimSQLV,
-          [E.Message, 'MakeActiveTryReconnect']);
+      try
+        try
+          q2 := ThlDataSet(TADODataSet.Create(nil));
+          q2.Connection := q.Connection;
+          q2.EnableBCD := false;
+          q2.ParamCheck := false;
+          q2.CommandText := 'select 1';
+          q2.CommandTimeout := 10;
+          q2.Active := true;
+        finally
+          FreeAndNil(q2);
+        end;
+      except
+        on E2: EAbort do
+        begin
+          Abort;
+        end;
+        on E2: Exception do
+        begin
+          try
+            q.Connection.Connected := false;
+            q.Connection.Connected := true;
+            q.Active := true;
+          except
+            on E3: EAbort do
+            begin
+              Abort;
+            end;
+            on E3: Exception do
+            begin
+              raise Exception.CreateFmt(StrFehlerSBeimSQLV, [E3.Message, 'MakeActiveTryReconnect']);
+            end;
+          end;
+        end;
       end;
     end;
   end;

@@ -77,7 +77,7 @@
 ResCompile.bat MessaBox
 ResCompile.bat HsProgressChecklist
 $(PreBuildEvent)]]></PreBuildEvent>
-        <DCC_UnitSearchPath>..\VCL_JCL;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\VCL_JCL\source\common;..\VCL_JCL\source\include;..\VCL_JCL\source\windows;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win32)'!=''">

@@ -66,7 +66,7 @@
         <DCC_Namespace>Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;Data.Win;Bde;Xml.Win;IBX;$(DCC_Namespace)</DCC_Namespace>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_Locale>1031</VerInfo_Locale>
-        <DCC_UnitSearchPath>..\..\..\Hickel_VCL;..\..\..\Hickel_RTL\Lib\Src;..\..\..\Hickel_RTL\Lib\System;..\..\..\Hickel_RTL\Lib\Utils;..\..\..\Hickel_RTL\Lib\Datenbank;..\..\..\Hickel_RTL\Gui\Src;..\..\..\VCL_WOLL2WOLL\InfoPower-Standalone\source\windows;..\..\..\VCL_JCL;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\..\Hickel_VCL;..\..\..\Hickel_RTL\Lib\Src;..\..\..\Hickel_RTL\Lib\System;..\..\..\Hickel_RTL\Lib\Utils;..\..\..\Hickel_RTL\Lib\Datenbank;..\..\..\Hickel_RTL\Gui\Src;..\..\..\VCL_WOLL2WOLL\InfoPower-Standalone\source\windows;..\..\..\VCL_JCL\source\common;..\..\..\VCL_JCL\source\include;..\..\..\VCL_JCL\source\windows;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <VerInfo_Keys>CompanyName=HickelSoft Huth GmbH;FileDescription=Datenbankoberfläche;FileVersion=1.0.0.0;InternalName=DBTool;LegalCopyright=(C) 1992-2023 HickelSOFT Huth GmbH;LegalTrademarks=;OriginalFilename=DBTool.exe;ProductName=DBTool;ProductVersion=8.0;Comments=</VerInfo_Keys>
         <DCC_ExeOutput>..\..\..\..\..\..\..\..\..\CORAplus\BAP\bin</DCC_ExeOutput>
     </PropertyGroup>
@@ -183,7 +183,9 @@ $(PostBuildEvent)]]></PostBuildEvent>
                 <Source>
                     <Source Name="MainSource">DBTool.dpr</Source>
                 </Source>
-                <Excluded_Packages/>
+                <Excluded_Packages>
+                    <Excluded_Packages Name="$(BDSBIN)\dcloffice2k370.bpl">Microsoft Office 2000 Beispiele für gekapselte Komponenten für Automatisierungsserver</Excluded_Packages>
+                </Excluded_Packages>
             </Delphi.Personality>
             <Platforms>
                 <Platform value="Win32">True</Platform>
@@ -1130,19 +1132,25 @@ $(PostBuildEvent)]]></PostBuildEvent>
     <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')"/>
     <Import Project="$(MSBuildProjectName).deployproj" Condition="Exists('$(MSBuildProjectName).deployproj')"/>
     <PropertyGroup Condition="'$(Config)'=='Release' And '$(Platform)'=='Win32'">
-        <PreBuildEvent>ResCompile.bat DBTool</PreBuildEvent>
+        <PreBuildEvent>ResCompile.bat DBTool
+</PreBuildEvent>
         <PreBuildEventIgnoreExitCode>False</PreBuildEventIgnoreExitCode>
         <PreLinkEvent/>
         <PreLinkEventIgnoreExitCode>False</PreLinkEventIgnoreExitCode>
-        <PostBuildEvent>..\..\..\DevTools\MakeJclDbg -e ..\..\..\..\..\..\CORAplus\BAP\bin\DbTool.map&amp;&amp;del ..\..\..\..\..\..\CORAplus\BAP\bin\DbTool.map</PostBuildEvent>
+        <PostBuildEvent>..\..\..\DevTools\MakeJclDbg -e ..\..\..\..\..\..\CORAplus\BAP\bin\DbTool.map
+&amp;&amp;del ..\..\..\..\..\..\CORAplus\BAP\bin\DbTool.map
+</PostBuildEvent>
         <PostBuildEventIgnoreExitCode>False</PostBuildEventIgnoreExitCode>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Debug' And '$(Platform)'=='Win32'">
-        <PreBuildEvent>ResCompile.bat DBTool</PreBuildEvent>
+        <PreBuildEvent>ResCompile.bat DBTool
+</PreBuildEvent>
         <PreBuildEventIgnoreExitCode>False</PreBuildEventIgnoreExitCode>
         <PreLinkEvent/>
         <PreLinkEventIgnoreExitCode>False</PreLinkEventIgnoreExitCode>
-        <PostBuildEvent>..\..\..\DevTools\MakeJclDbg -e ..\..\..\..\..\..\CORAplus\BAP\bin\DbTool.map&amp;&amp;del ..\..\..\..\..\..\CORAplus\BAP\bin\DbTool.map</PostBuildEvent>
+        <PostBuildEvent>..\..\..\DevTools\MakeJclDbg -e ..\..\..\..\..\..\CORAplus\BAP\bin\DbTool.map
+&amp;&amp;del ..\..\..\..\..\..\CORAplus\BAP\bin\DbTool.map
+</PostBuildEvent>
         <PostBuildEventIgnoreExitCode>False</PostBuildEventIgnoreExitCode>
     </PropertyGroup>
 </Project>

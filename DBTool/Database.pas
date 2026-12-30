@@ -6,7 +6,7 @@ interface
 
 uses
   SysUtils, Windows, Classes, Controls, StdCtrls, Forms, ExtCtrls, Menus,
-  ComCtrls, Grids, System.UITypes,
+  ComCtrls, Grids, System.UITypes, System.Generics.Collections,
   DB, Dialogs, Buttons, C_Database, Wwdbgrid, Wwdbigrd, Graphics, ClipBrd,
   HsGradientPanel;
 
@@ -181,7 +181,7 @@ begin
   begin
     if lvTables.Items.Item[i].Selected then
     begin
-      if (integer(lvTables.Items.Item[i].Data) and 3)
+      if (NativeInt(lvTables.Items.Item[i].Data) and 3)
         in [0 { Table } , 1 { View } ] then
       begin
         TableName := lvTables.Items.Item[i].Caption;
@@ -243,7 +243,7 @@ begin
             Data := Pointer(0 { Table } );
 
           if slAllTriggers.IndexOf(slTables.Strings[i]) <> -1 then
-            Data := Pointer(integer(Data) or 4 { Trigger } );
+            Data := Pointer(NativeInt(Data) or 4 { Trigger } );
 
           Caption := slTables.Strings[i];
         end;
@@ -277,7 +277,7 @@ begin
   begin
     if lvTables.Items.Item[i].Selected then
     begin
-      if (integer(lvTables.Items.Item[i].Data) and 4 { Trigger } ) <> 0 then
+      if (NativeInt(lvTables.Items.Item[i].Data) and 4 { Trigger } ) <> 0 then
       begin
         sl := TStringList.Create;
         try
@@ -331,7 +331,7 @@ begin
   begin
     if lvTables.Items.Item[i].Selected then
     begin
-      if (integer(lvTables.Items.Item[i].Data) and 3) = 1 { View } then
+      if (NativeInt(lvTables.Items.Item[i].Data) and 3) = 1 { View } then
       begin
         def := FDatabaseObj.GetViewDefinition(lvTables.Items.Item[i].Caption);
         if def <> '' then
@@ -411,17 +411,17 @@ begin
   // 0b01 (1) View
   // 0b10 (2) Stored Procedure
   // 0b11 (3) Undefined
-  if (integer(Item.Data) and 3) = 0 { Table } then
+  if (NativeInt(Item.Data) and 3) = 0 { Table } then
     Sender.Canvas.Font.Color := clWindowText
-  else if (integer(Item.Data) and 3) = 1 { View } then
+  else if (NativeInt(Item.Data) and 3) = 1 { View } then
     Sender.Canvas.Font.Color := clGreen
-  else if (integer(Item.Data) and 3) = 2 { SP } then
+  else if (NativeInt(Item.Data) and 3) = 2 { SP } then
     Sender.Canvas.Font.Color := clBlue
-  else if (integer(Item.Data) and 3) = 3 { Undefined } then
+  else if (NativeInt(Item.Data) and 3) = 3 { Undefined } then
     Assert(false);
 
   // Bit 2 (4) = Trigger
-  if (integer(Item.Data) and 4 { Trigger } ) <> 0 then
+  if (NativeInt(Item.Data) and 4 { Trigger } ) <> 0 then
     Sender.Canvas.Font.Style := [TFontStyle.fsBold];
 end;
 
@@ -435,7 +435,7 @@ begin
   begin
     if lvTables.Items.Item[i].Selected then
     begin
-      if (integer(lvTables.Items.Item[i].Data) and 3) = 2 { SP } then
+      if (NativeInt(lvTables.Items.Item[i].Data) and 3) = 2 { SP } then
       begin
         def := FDatabaseObj.GetStoredProcedureDefinition
           (lvTables.Items.Item[i].Caption);
@@ -509,11 +509,11 @@ begin
         continue;
       if FDatabaseObj.ViewDetectionImplemented then
       begin
-        if (integer(lvTables.Items.Item[i].Data) and 3) = 2 { SP } then
+        if (NativeInt(lvTables.Items.Item[i].Data) and 3) = 2 { SP } then
         begin
           // Nix machen mit Stored Procedures
         end
-        else if (integer(lvTables.Items.Item[i].Data) and 3) = 1 { View } then
+        else if (NativeInt(lvTables.Items.Item[i].Data) and 3) = 1 { View } then
         begin
           // Bei einem DELETE würden aus allen verknüpften Tabellen gelöscht werden
           Inc(viewsIgnoriert);
@@ -627,7 +627,7 @@ begin
       begin
         if (lvTables.Items.Item[i].Selected) then
         begin
-          if (integer(lvTables.Items.Item[i].Data) and 3) = 2 { SP } then
+          if (NativeInt(lvTables.Items.Item[i].Data) and 3) = 2 { SP } then
             FDatabaseObj.DropStoredProcedure(lvTables.Items.Item[i].Caption)
           else
             FDatabaseObj.DropTable(lvTables.Items.Item[i].Caption);
@@ -683,7 +683,7 @@ begin
   begin
     if lvTables.Items.Item[i].Selected then
     begin
-      if (integer(lvTables.Items.Item[i].Data) and 3)
+      if (NativeInt(lvTables.Items.Item[i].Data) and 3)
         in [0 { Table } , 1 { View } ] then
       begin
         TableName := lvTables.Items.Item[i].Caption;
@@ -712,34 +712,45 @@ end;
 
 procedure TMDI_Database.Umbenennen1Click(Sender: TObject);
 var
-  i: integer;
-  TableName, tableNameOriginal: string;
+  i: Integer;
+  Item: TListItem;
+  SelectedItems: TList<TListItem>;
+  TableName, TableNameOriginal: string;
 resourcestring
   SRenameTable = 'Tabelle umbenennen';
   SNewNameForTableS = 'Neuer Name für Tabelle %s:';
 begin
-  for i := 0 to lvTables.Items.Count - 1 do
-  begin
-    if lvTables.Items.Item[i].Selected then
+  SelectedItems := TList<TListItem>.Create;
+  try
+    // Zuerst alle ausgewählten Einträge merken
+    for i := 0 to lvTables.Items.Count - 1 do
     begin
-      TableName := lvTables.Items.Item[i].Caption;
-      tableNameOriginal := TableName;
-      InputQuery(SRenameTable, Format(SNewNameForTableS, [tableNameOriginal]),
-        TableName);
+      if lvTables.Items[i].Selected then
+        SelectedItems.Add(lvTables.Items[i]);
+    end;
 
-      if TableName <> tableNameOriginal then
+    // Anschließend die gespeicherten Einträge abarbeiten
+    for Item in SelectedItems do
+    begin
+      TableName := Item.Caption;
+      TableNameOriginal := TableName;
+
+      if InputQuery(SRenameTable,
+        Format(SNewNameForTableS, [TableNameOriginal]), TableName) then
       begin
-        if (integer(lvTables.Items.Item[i].Data) and 3) = 2 { SP } then
+        if TableName <> TableNameOriginal then
         begin
-          FDatabaseObj.RenameStoredProcedure(tableNameOriginal, TableName);
-        end
-        else
-        begin
-          FDatabaseObj.RenameTable(tableNameOriginal, TableName);
+          if (NativeInt(Item.Data) and 3) = 2 { SP } then
+            FDatabaseObj.RenameStoredProcedure(TableNameOriginal, TableName)
+          else
+            FDatabaseObj.RenameTable(TableNameOriginal, TableName);
+
+          Item.Caption := TableName;
         end;
-        lvTables.Items.Item[i].Caption := TableName;
       end;
     end;
+  finally
+    FreeAndNil(SelectedItems);
   end;
 end;
 
@@ -772,7 +783,7 @@ procedure TMDI_Database.pmTablesPopup(Sender: TObject);
     begin
       if lvTables.Items.Item[i].Selected then
       begin
-        if (integer(lvTables.Items.Item[i].Data) and 3) = 1 { View } then
+        if (NativeInt(lvTables.Items.Item[i].Data) and 3) = 1 { View } then
         begin
           result := true;
           Exit;
@@ -790,7 +801,7 @@ procedure TMDI_Database.pmTablesPopup(Sender: TObject);
     begin
       if lvTables.Items.Item[i].Selected then
       begin
-        if (integer(lvTables.Items.Item[i].Data) and 3)
+        if (NativeInt(lvTables.Items.Item[i].Data) and 3)
           in [0 { Table } , 1 { View } ] then
         begin
           result := false;
@@ -900,7 +911,7 @@ begin
   begin
     if lvTables.Items.Item[i].Selected then
     begin
-      if (integer(lvTables.Items.Item[i].Data) and 3)
+      if (NativeInt(lvTables.Items.Item[i].Data) and 3)
         in [0 { Table } , 1 { View } ] then
       begin
         OpenTable(lvTables.Items.Item[i].Caption, true);

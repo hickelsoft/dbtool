@@ -75,7 +75,8 @@ implementation
 {$R *.DFM}
 
 uses
-  Main, Globals, EditRTF, StrUtils, hl.Utils, hl.Utils.Gui;
+  Main, Globals, EditRTF, StrUtils, hl.Utils, hl.Utils.Gui,
+  hl.Datenbank.Utils;
 
 constructor TMDI_Query.Create(Owner: TComponent; DbFrm: TMDI_Database);
 resourcestring
@@ -385,10 +386,7 @@ procedure TMDI_Query.SpeedButton1Click(Sender: TObject);
 var
   iPos: integer;
   bLastWasQuery, bQuote: boolean;
-  sBefehl, sGesamt, sGesamtMitZeilenumbruechen: string;
-  slTmp: TStringList;
-  iLine: integer;
-  sLine: string;
+  sBefehl, sGesamt, sGesamtMitZeilenumbruechen, sGesamtOhneZeilenumbrueche: string;
   RowsAffected: integer;
 resourcestring
   SSqlExecuted = 'SQL-Befehl ausgeführt.';
@@ -398,68 +396,54 @@ begin
 
   // 1. Schritt: Kommentarzeilen entfernen
 
-  slTmp := TStringList.Create;
-  try
-    slTmp.Text := Memo1.Text;
+  sGesamt := ThlDatenbankUtils.RemoveSQLComments(Memo1.Text);
 
-    for iLine := 0 to slTmp.Count - 1 do
-    begin
-      sLine := slTmp.Strings[iLine];
 
-      bQuote := false;
+  // 2. Schritt: Vielleicht haben wir mehrere Befehle auf einmal...
+  // Splitten und einzeln ausführen.
 
-      iPos := 1;
-      while iPos <= Length(sLine) - 1 do
-      // Length()-1 ist korrekt, denn wir greifen auf iPos+1 zu!
-      begin
-        if sLine[iPos] = '''' then
-          bQuote := not bQuote
-          // Hier werden "--" Kommentare berücksichtigt
-          // TODO: Auch /* */ Kommentare berücksichtigen!!!
-        else if (sLine[iPos] = '-') and (sLine[iPos + 1] = '-') and not bQuote
-        then
-        begin
-          sLine := Trim(Copy(sLine, 1, iPos - 1));
-          slTmp.Strings[iLine] := sLine;
-          break;
-        end;
-        Inc(iPos);
-      end;
+  // Original mit Zeilenumbrüchen behalten
+  sGesamtMitZeilenumbruechen := Trim(sGesamt);
 
-      if (sLine <> '') and (ContainsText(sLine, ' Procedure') or
-        ContainsText(sLine, ' Trigger') or ContainsText(sLine, ' View')) then
-        break; // do not localize
-    end;
+  // Für die weitere Verarbeitung ebenfalls Original verwenden
+  sGesamt := sGesamtMitZeilenumbruechen;
 
-    sGesamt := slTmp.Text;
-  finally
-    FreeAndNil(slTmp);
-  end;
-
-  // 2. Schritt: Vielleicht haben wir mehrere Befehle auf einmal... Splitten und einzeln ausführen.
-
-  sGesamtMitZeilenumbruechen := sGesamt;
-  sGesamt := Trim(StringReplace(StringReplace(sGesamt, #13, ' ',
-    [rfReplaceAll]), #10, ' ', [rfReplaceAll]));
+  // Separate Version ohne Zeilenumbrüche für Textvergleiche
+  sGesamtOhneZeilenumbrueche :=
+    StringReplace(
+      StringReplace(sGesamt, #13, ' ', [rfReplaceAll]),
+      #10, ' ', [rfReplaceAll]
+    );
 
   if sGesamt = '' then
-    exit;
+    Exit;
 
-  bLastWasQuery := false;
+  bLastWasQuery := False;
 
-  if (sGesamt <> '') and ((ContainsText(sGesamt, ' View')) or // do not localize
-    (ContainsText(sGesamt, ' Procedure') and not ContainsText(sGesamt,
-    '-- ' + SExecuteStoredProcedureWith_ + ' ')) or // do not localize
-    (ContainsText(sGesamt, ' Trigger') and not ContainsText(sGesamt,
-    '-- ' + STriggerActived) and not ContainsText(sGesamt,
-    '-- ' + STriggerDeActived))) then // do not localize
+  // Erkennung von Views, Procedures und Triggern
+  if (sGesamtOhneZeilenumbrueche <> '') and
+     (
+       ContainsText(sGesamtOhneZeilenumbrueche, ' View') or
+       ContainsText(sGesamtOhneZeilenumbrueche, ' Procedure') and
+         not ContainsText(sGesamtOhneZeilenumbrueche,
+           '-- ' + SExecuteStoredProcedureWith_ + ' ') or
+       ContainsText(sGesamtOhneZeilenumbrueche, ' Trigger') and
+         not ContainsText(sGesamtOhneZeilenumbrueche,
+           '-- ' + STriggerActived) and
+         not ContainsText(sGesamtOhneZeilenumbrueche,
+           '-- ' + STriggerDeActived)
+     ) then
   begin
     if Assigned(DataSource1.DataSet) then
     begin
       DataSource1.DataSet.Free;
       DataSource1.DataSet := nil;
     end;
-    DataSource1.DataSet := FDatabase.Query(sGesamtMitZeilenumbruechen, RowsAffected);
+
+    // Original mit CRLF übergeben!
+    DataSource1.DataSet :=
+      FDatabase.Query(sGesamtMitZeilenumbruechen, RowsAffected);
+
     bLastWasQuery := DataSource1.DataSet <> nil;
   end
   else
@@ -485,7 +469,11 @@ begin
         DataSource1.DataSet.Free;
         DataSource1.DataSet := nil;
       end;
-      DataSource1.DataSet := FDatabase.Query(sBefehl, RowsAffected);
+
+      // Auch hier bleiben die ursprünglichen CRLF erhalten!
+      DataSource1.DataSet :=
+        FDatabase.Query(sBefehl, RowsAffected);
+
       bLastWasQuery := DataSource1.DataSet <> nil;
 
       sGesamt := Trim(Copy(sGesamt, Length(sBefehl) + 1));

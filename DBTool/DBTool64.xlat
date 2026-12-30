@@ -14,8 +14,8 @@
   </options>
   <project sourcefile="..\..\..\HS-Service\DBTool\DBTool64.exe" stringsymbolfile=".\DBTool64.drc" language="de-DE">
     <targetlanguages>
-      <language language="en-US"/>
       <language language="de-DE"/>
+      <language language="en-US"/>
     </targetlanguages>
     <modules>
       <module name="resourcestrings" type="strings">
@@ -4641,6 +4641,9 @@
             <properties>
               <property>
                 <value>Zuzuweisender Wert liegt außerhalb des gültigen Wertebereichs</value>
+                <translations>
+                  <translation language="en-US">Assigned value is outside of the valid range</translation>
+                </translations>
               </property>
             </properties>
           </item>

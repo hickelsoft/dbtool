@@ -123,12 +123,12 @@ procedure TDLG_Statusanzeige.SetMaxValue(const Value: Integer);
 begin
   if Value = 0 then
   begin
-    Height := 94;
+    Height := ScaleValue(94);
     LblExactPosition.Visible := false;
   end
   else
   begin
-    Height := 117;
+    Height := ScaleValue(117);
     ProgressBar1.MaxValue := Value;
   end;
 
@@ -187,11 +187,11 @@ begin
   if Value then
   begin
     LblExactPosition.Transparent := true;
-    StatusText.Height := 59;
+    StatusText.Height := ScaleValue(59);
   end
   else
   begin
-    StatusText.Height := 69;
+    StatusText.Height := ScaleValue(69);
   end;
 
   UpdateExactPosition;
@@ -201,9 +201,9 @@ procedure TDLG_Statusanzeige.SetShowStopButton(const Value: boolean);
 begin
   btnStop.Visible := Value;
   if Value then
-    StatusText.Width := 301
+    StatusText.Width := ScaleValue(301)
   else
-    StatusText.Width := 342;
+    StatusText.Width := ScaleValue(342);
 end;
 
 procedure TDLG_Statusanzeige.SetShowTime(bNew: boolean);
@@ -211,7 +211,7 @@ begin
   bShowTime := bNew;
   if bShowTime then
   begin
-    Panel3.Width := 248;
+    Panel3.Width := ScaleValue(248);
     LabelRestzeit.Caption := StrRestzeitCaXxx;
     dStartzeit := time;
     TimerRestzeit.Enabled := true;
@@ -221,7 +221,7 @@ begin
   begin
     TimerRestzeit.Enabled := false;
     LabelRestzeit.Visible := false;
-    Panel3.Width := 348;
+    Panel3.Width := ScaleValue(348);
   end;
 end;
 
